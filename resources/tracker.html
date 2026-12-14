@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投递追踪 · 简历工作台</title>
+<style>
+  :root {
+    --brand: #1e40af;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 22px; background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { margin: 0; font-size: 15px; letter-spacing: .2px; }
+  header .ops { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .btn:hover { border-color: #cbd5e1; }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-ghost { color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 22px 60px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat {
+    flex: 1 1 150px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat b { display: block; font-size: 20px; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 12.5px; }
+  form.editor {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    margin-bottom: 16px;
+  }
+  form.editor .wide { grid-column: span 2; }
+  form.editor label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; font-size: 13px; color: var(--ink); background: #fff;
+    border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; width: 100%;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  form.editor .actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; background: #eef2ff; color: #3730a3; white-space: nowrap; }
+  .pill.offer { background: #dcfce7; color: #166534; }
+  .pill.dead { background: #f1f5f9; color: #64748b; }
+  .pill.interview { background: #fef3c7; color: #92400e; }
+  .due { color: #b91c1c; font-weight: 600; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .row-ops button { border: 0; background: none; color: var(--brand); cursor: pointer; font: inherit; padding: 0 4px; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>投递追踪</h1>
+  <div class="ops">
+    <span class="muted" id="storeHint">数据只存在这台浏览器</span>
+    <button class="btn" id="btnExport">导出 CSV</button>
+    <a class="btn btn-ghost" href="workbench.html">回工作台</a>
+  </div>
+</header>
+
+<main>
+  <div class="stats" id="stats"></div>
+
+  <form class="editor" id="editForm">
+    <label>公司<input id="f-company" required placeholder="字节跳动"></label>
+    <label>岗位<input id="f-role" placeholder="后端开发工程师"></label>
+    <label>城市<input id="f-city" placeholder="北京"></label>
+    <label>渠道
+      <select id="f-channel">
+        <option>官网</option><option>内推</option><option>Boss 直聘</option>
+        <option>牛客</option><option>猎聘</option><option>校招平台</option><option>其它</option>
+      </select>
+    </label>
+    <label>用的版本<select id="f-version"><option value="resume.json">主版本</option></select></label>
+    <label>阶段
+      <select id="f-stage">
+        <option>待投</option><option>已投</option><option>笔试</option><option>一面</option>
+        <option>二面</option><option>三面</option><option>HR 面</option><option>Offer</option><option>已终止</option>
+      </select>
+    </label>
+    <label>投递日期<input type="date" id="f-sent"></label>
+    <label>下次跟进<input type="date" id="f-next"></label>
+    <label class="wide">复盘一句话<textarea id="f-note" placeholder="被问了什么、哪里答崩了、下次怎么改"></textarea></label>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="btnReset">清空表单</button>
+      <button type="submit" class="btn btn-primary" id="btnSave">保存记录</button>
+    </div>
+  </form>
+
+  <div id="tableWrap"></div>
+</main>
+
+<script src="js/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机构微标库自检台 · 45 条官方比对</title>
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 40px 80px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.55; font-size: 14px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+  .lead { color: #475569; margin: 0 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 8px; }
+  .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; line-height: 1.2; }
+  .stat span { color: #64748b; font-size: 12px; }
+  .stat.ok b { color: #15803d; }
+  .stat.nonoff b { color: #b45309; }
+  .stat.unknown b { color: #64748b; }
+  .stat.total b { color: #1e40af; }
+  .rule { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .rule p { margin: 6px 0; color: #475569; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .chip {
+    border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .chip.on { background: #1e40af; border-color: #1e40af; color: #fff; }
+  .vrow {
+    display: grid; grid-template-columns: 44px 190px 1fr 96px; gap: 14px; align-items: center;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .vlogo { height: 36px; display: flex; align-items: center; justify-content: center; }
+  .vlogo > svg, .vlogo > img { height: 32px; width: auto; max-width: 40px; object-fit: contain; display: block; }
+  .vname { font-weight: 600; font-size: 13px; }
+  .vsrc { color: #475569; font-size: 12.5px; }
+  .vsrc a { color: #1d4ed8; text-decoration: none; word-break: break-all; }
+  .vtag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .v-ok { background: #dcfce7; color: #166534; }
+  .v-nonoff { background: #fef3c7; color: #92400e; }
+  .v-unknown { background: #e2e8f0; color: #334155; }
+  .v-diff { background: #fee2e2; color: #991b1b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: center; }
+  .thumb16 { height: 26px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 6px; }
+  .thumb16 > img, .thumb16 > svg { height: 16px; width: auto; max-width: 64px; object-fit: contain; }
+  .thumb36 { height: 40px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .thumb36 > img, .thumb36 > svg { height: 36px; width: auto; max-width: 84px; object-fit: contain; }
+  .cname { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; }
+  .cmeta { display: block; font-size: 11px; color: #94a3b8; }
+  .matcher { display: flex; gap: 10px; align-items: center; margin: 10px 0 16px; flex-wrap: wrap; }
+  .matcher input {
+    flex: 1; min-width: 240px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; font-family: inherit; background: #fff;
+  }
+  .verdict { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; }
+  .vbox { width: 64px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed #cbd5e1; border-radius: 8px; }
+  .vbox.blank { color: #94a3b8; font-size: 11px; text-align: center; }
+  .vbox > img, .vbox > svg { height: 28px; width: auto; max-width: 56px; object-fit: contain; }
+  .hint { color: #64748b; font-size: 12.5px; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>机构微标库自检台</h1>
+  <p class="lead">45 个机构、全部本地资产零网络。每条都对着官方文件核过；拿不到官方原件的一律照实标注，不糊弄。</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="rule">
+    <p><b>比例尺铁律</b>：所有微标过关一次等高归一化（只去四周空白，绝不裁图形或文字），画布统一 92 单位高；简历里按 <code>.inst-logo { height:16px }</code> 等比展开。</p>
+    <p><b>来源诚信</b>：<code>icons.js</code> 的 <code>source</code> 字段如实写档位；第三方素材不许写成「官方」；占位图一律下架留白。</p>
+    <p><b>改资产顺序</b>：文件丢进 <code>resources/logos/</code> → <code>icons.js</code> 加一行 → <code>python3 scripts/normalize_logos.py</code> → <code>python3 scripts/build_logo_cache.py</code> → 跑 <code>python3 -m unittest tests.test_core</code>。</p>
+  </div>
+
+  <h2>逐条官方比对</h2>
+  <p class="hint">结论和证据都写在 <code>resources/js/logo-verification.js</code>，本页只负责展示。来源链接可点开自己复核。</p>
+  <div class="chips" id="vchips"></div>
+  <div id="vtable"></div>
+
+  <h2>图标对名</h2>
+  <p class="hint">每张卡上排是简历里的真实尺寸（16px），下排放大到 36px 便于看细节。</p>
+  <div class="chips" id="cchips"></div>
+  <div class="grid" id="gallery"></div>
+
+  <h2>物理文件清单</h2>
+  <p class="hint" id="fileSummary"></p>
+  <div class="grid" id="files"></div>
+
+  <h2>匹配测试</h2>
+  <p class="hint">规则：完整别名 + 最长命中优先，禁用泛化词；没命中就留白，由用户自己上传。</p>
+  <div class="matcher">
+    <input id="matcherInput" placeholder="输入机构名，例如「腾讯云」「北邮」「字节跳动」" />
+    <button class="chip on" id="btnMatch" type="button">试一下</button>
+  </div>
+  <div id="matcherOut"></div>
+</div>
+
+<script src="js/logos-cache.js"></script>
+<script src="icons.js"></script>
+<script src="js/logo-verification.js"></script>
+<script src="js/logos-manifest.js"></script>
+<script>
+const CACHE = window.OFFICIAL_LOCAL_LOGO_CACHE || {};
+const BRANDS = (window.OfficialLogoService && window.OfficialLogoService.BRAND_MATRICES) || [];
+const VERIFY = window.LOGO_VERIFICATION || [];
+const CAT_NAME = { tech: '互联网与科技', university_cn: '国内高校', university_global: '海外院校' };
+const TAG = { ok: ['v-ok', '一致'], diff: ['v-diff', '有偏差'], unknown: ['v-unknown', '未核实'], nonoff: ['v-nonoff', '非官方原件'] };
+
+function mark(url, cls) {
+  const v = url ? CACHE[url] : null;
+  if (v && v.trimStart().startsWith('<')) return v;
+  if (v) return '<img src="' + v + '" alt="">';
+  return '<img src="' + (url || '') + '" alt="">';
+}
+
+/* 结论统计 */
+const counts = { ok: 0, nonoff: 0, unknown: 0, diff: 0 };
+VERIFY.forEach(r => { counts[r[2]] = (counts[r[2]] || 0) + 1; });
+document.getElementById('stats').innerHTML = [
+  ['total', VERIFY.length, '收录机构'],
+  ['ok', counts.ok, '与官方一致'],
+  ['nonoff', counts.nonoff, '非官方原件'],
+  ['unknown', counts.unknown, '待核实']
+].map(([cls, n, label]) => `<div class="stat ${cls}"><b>${n}</b><span>${label}</span></div>`).join('');
+
+/* 逐条比对表 */
+let vFilter = 'all';
+function renderVerify() {
+  const host = document.getElementById('vtable');
+  const list = VERIFY.filter(r => vFilter === 'all' || r[2] === vFilter);
+  host.innerHTML = list.map(r => {
+    const [cls, txt] = TAG[r[2]] || TAG.unknown;
+    const src = r[4] ? `<a href="${r[4]}" target="_blank" rel="noopener">${r[4].replace(/^https?:\/\//, '').slice(0, 46)}</a>` : '—';
+    return `<div class="vrow"><span class="vlogo">${mark(r[0])}</span><span class="vname">${r[1]}</span>`
+      + `<span class="vsrc">${r[3]}<br>${src}</span><span><span class="vtag ${cls}">${txt}</span></span></div>`;
+  }).join('') || '<p class="hint">这一类暂时没有条目。</p>';
+}
+const vchips = [['all', '全部 ' + VERIFY.length], ['ok', '一致 ' + counts.ok], ['nonoff', '非官方原件 ' + counts.nonoff], ['unknown', '未核实 ' + counts.unknown]];
+document.getElementById('vchips').innerHTML = vchips
+  .filter(c => c[0] !== 'unknown' || counts.unknown)
+  .map(([k, t], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-vf="${k}" type="button">${t}</button>`).join('');
+document.querySelectorAll('#vchips .chip').forEach(b => b.addEventListener('click', () => {
+  vFilter = b.dataset.vf;
+  document.querySelectorAll('#vchips .chip').forEach(x => x.classList.toggle('on', x === b));
+  renderVerify();
+}));
+renderVerify();
+
+/* 图标对名 */
+let cFilter = 'all';
+const cats = ['all', 'tech', 'university_cn', 'university_global'];
+document.getElementById('cchips').innerHTML = cats.map((c, i) => {
+  const n = c === 'all' ? BRANDS.length : BRANDS.filter(b => b.category === c).length;
+  return `<button class="chip ${i === 0 ? 'on' : ''}" data-cat="${c}" type="button">${c === 'all' ? '全部' : CAT_NAME[c]} ${n}</button>`;
+}).join('');
+function renderGallery() {
+  const list = BRANDS.filter(b => cFilter === 'all' || b.category === cFilter);
+  document.getElementById('gallery').innerHTML = list.map(b => `
+    <div class="card">
+      <div class="thumb16">${mark(b.logo_url)}</div>
+      <div class="thumb36">${mark(b.logo_url)}</div>
+      <span class="cname">${b.name}</span>
+      <span class="cmeta">${b.logo_url.replace('/logos/', '')} · ${b.source || '—'}</span>
+    </div>`).join('');
+}
+document.querySelectorAll('#cchips .chip').forEach(b => b.addEventListener('click', () => {
+  cFilter = b.dataset.cat;
+  document.querySelectorAll('#cchips .chip').forEach(x => x.classList.toggle('on', x === b));
+  renderGallery();
+}));
+renderGallery();
+
+/* 物理文件清单：与缓存一一对应，防止「文件在、缓存漏」*/
+const FILES = window.LOCAL_FILES_MANIFEST || [];
+const covered = FILES.filter(f => CACHE['/logos/' + f.name]).length;
+document.getElementById('fileSummary').textContent =
+  `resources/logos/ 下共 ${FILES.length} 个文件，已进内联缓存 ${covered} 个；缺任何一个都会在 build_logo_cache.py --check 报错。`;
+document.getElementById('files').innerHTML = FILES.map(f => `
+  <div class="card">
+    <span class="cname">${f.name}</span>
+    <span class="cmeta">${f.desc}</span>
+    <span class="cmeta">${f.size}</span>
+  </div>`).join('');
+
+/* 匹配测试 */
+function runMatch() {
+  const q = document.getElementById('matcherInput').value.trim();
+  const out = document.getElementById('matcherOut');
+  if (!q) { out.innerHTML = ''; return; }
+  const brand = window.OfficialLogoService ? window.OfficialLogoService.matchBrand(q) : null;
+  out.innerHTML = brand
+    ? `<div class="verdict"><span class="vbox">${mark(brand.logo_url)}</span><span><b>${brand.name}</b>　<span class="vtag v-ok">命中精选库</span><br><span class="hint">${brand.sub}</span></span></div>`
+    : `<div class="verdict"><span class="vbox blank">不显示<br>图标</span><span><b>「${q}」不在精选库</b>　<span class="vtag v-unknown">未收录</span><br><span class="hint">简历上直接留白，用户在「选择图标」面板上传自己的图或粘贴链接即可。</span></span></div>`;
+}
+document.getElementById('btnMatch').addEventListener('click', runMatch);
+document.getElementById('matcherInput').addEventListener('keydown', e => { if (e.key === 'Enter') runMatch(); });
+</script>
+</body>
+</html>

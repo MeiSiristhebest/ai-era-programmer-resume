@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历工作台 — Resume Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e40af'/><text x='16' y='21' font-size='14' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>CV</text></svg>">
+<!-- 模块化 CSS 样式表 -->
+<link rel="stylesheet" href="css/main.css">
+<!-- 精选机构微标数据层（本地资产 + 自动生成缓存） -->
+<script src="js/logos-cache.js"></script>
+<script src="icons.js"></script>
+</head>
+<body>
+
+<!-- ===== 顶部导航栏 (Operate Mode Streamlined — Zero Horizontal Overflow) ===== -->
+<header class="navbar">
+  <!-- 左区：品牌与视图切换 -->
+  <div class="nav-group nav-left">
+    <div class="brand-badge">
+      <div class="logo">CV</div>
+      <div class="doc-title-box">
+        <input type="text" class="doc-title-input" id="docTitleInput" value="我的简历" style="max-width:130px;" title="简历标题">
+      </div>
+    </div>
+
+    <!-- 侧栏折叠切换按钮组 -->
+    <div class="btn-group">
+      <button class="btn btn-sm" id="btnToggleModules" title="模块">
+        <svg class="ui-svg" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        <span>模块</span>
+      </button>
+      <button class="btn btn-sm" id="btnToggleEditor" title="编辑器">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <span>编辑器</span>
+      </button>
+    </div>
+
+    <!-- 撤销/重做 -->
+    <div class="btn-group">
+      <button class="btn btn-sm btn-icon" id="btnUndo" title="撤销 (Ctrl+Z)" disabled>
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button class="btn btn-sm btn-icon" id="btnRedo" title="重做 (Ctrl+Y)" disabled>
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+    </div>
+
+    <!-- 状态指示 -->
+    <div class="save-badge" id="saveBadge">
+      <span class="dot"></span>
+      <span id="saveText">已同步</span>
+    </div>
+  </div>
+
+  <!-- 中间：A4 智能单页控制坞 -->
+  <div class="nav-group nav-center">
+    <div class="capacity-dock" id="fillRadar" title="单页诊断">
+      <span style="font-size:11px;font-weight:700;color:var(--text-muted);display:inline-flex;align-items:center;gap:3px;">
+        <svg class="ui-svg" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="7" y2="7"/><line x1="8" x2="16" y1="12" y2="12"/><line x1="8" x2="13" y1="17" y2="17"/></svg>
+        <span>A4</span>
+      </span>
+      <div class="capacity-bar"><div class="capacity-fill" id="radarFill" style="width:100%;"></div></div>
+      <span class="capacity-label" id="radarText">100%</span>
+      <button class="btn-auto-pill" id="btnAutoOnePage" title="自适应单页">
+        <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="10" x2="3" y1="14" y2="21"/></svg>
+        <span>自适应单页</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 右侧：模板、色彩、工具与多格式导出 -->
+  <div class="nav-group nav-right">
+    <!-- 模板选择器 -->
+    <select class="select-ctrl" id="selectTemplate" title="简历模板风格" style="width:96px;height:28px;font-size:11.5px;">
+      <option value="flagship">大厂旗舰</option>
+      <option value="classic">经典极简</option>
+      <option value="banner">顶栏色块</option>
+      <option value="sidebar">左右双栏</option>
+      <option value="timeline">时间轴线</option>
+      <option value="elegant">高雅居中</option>
+      <option value="pill">胶囊标头</option>
+      <option value="swiss">瑞士排版</option>
+    </select>
+
+    <!-- 主题色彩下拉弹出层 -->
+    <div class="dropdown-wrapper">
+      <button class="btn btn-sm" id="btnThemeDropdown" title="更换简历主色调" style="padding:0 8px;">
+        <span class="theme-dot" id="currentThemeDot" style="width:12px;height:12px;border-radius:50%;background:var(--brand);display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,0.15);"></span>
+        <span>色彩 ▾</span>
+      </button>
+      <div class="dropdown-menu" id="themeDropdownMenu" style="width:196px;padding:10px;">
+        <div class="theme-swatches" style="display:grid;grid-template-columns:repeat(6, 1fr);gap:6px;margin-bottom:10px;">
+          <div class="color-swatch active" data-color="#1e40af" style="background:#1e40af;width:24px;height:24px;" title="科技深蓝"></div>
+          <div class="color-swatch" data-color="#0f172a" style="background:#0f172a;width:24px;height:24px;" title="极客纯黑"></div>
+          <div class="color-swatch" data-color="#2563eb" style="background:#2563eb;width:24px;height:24px;" title="字节蓝"></div>
+          <div class="color-swatch" data-color="#dc2626" style="background:#dc2626;width:24px;height:24px;" title="华为赤红"></div>
+          <div class="color-swatch" data-color="#d97706" style="background:#d97706;width:24px;height:24px;" title="美团暖金"></div>
+          <div class="color-swatch" data-color="#059669" style="background:#059669;width:24px;height:24px;" title="微信青绿"></div>
+          <div class="color-swatch" data-color="#065f46" style="background:#065f46;width:24px;height:24px;" title="墨玉深绿"></div>
+          <div class="color-swatch" data-color="#7c3aed" style="background:#7c3aed;width:24px;height:24px;" title="灵动蓝紫"></div>
+          <div class="color-swatch" data-color="#0369a1" style="background:#0369a1;width:24px;height:24px;" title="深海绀青"></div>
+          <div class="color-swatch" data-color="#475569" style="background:#475569;width:24px;height:24px;" title="钛灰工匠"></div>
+          <div class="color-swatch" data-color="#e11d48" style="background:#e11d48;width:24px;height:24px;" title="典雅玫红"></div>
+          <div class="color-swatch" data-color="#1e293b" style="background:#1e293b;width:24px;height:24px;" title="藏青暗调"></div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding-top:6px;font-size:11.5px;color:var(--text-secondary);">
+          <span>自定义</span>
+          <input type="color" id="customColorInput" value="#1e40af" style="width:24px;height:24px;border:none;cursor:pointer;background:none;padding:0;">
+        </label>
+      </div>
+    </div>
+
+    <!-- 版式定制 -->
+    <button class="btn btn-sm" id="btnOpenLayoutCustomizer" title="版式定制" style="padding:0 8px;">
+      <svg class="ui-svg" viewBox="0 0 24 24"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="1" x2="7" y1="14" y2="14"/><line x1="9" x2="15" y1="8" y2="8"/><line x1="17" x2="23" y1="16" y2="16"/></svg>
+      <span>版式</span>
+    </button>
+
+    <!-- 规范巡检 -->
+    <button class="btn btn-sm" id="btnGrammarCheck" title="排版巡检" style="padding:0 8px;">
+      <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>巡检</span>
+    </button>
+
+    <!-- 工具箱下拉菜单 -->
+    <div class="dropdown-wrapper">
+      <button class="btn btn-sm" id="btnToolsDropdown" title="工具箱" style="padding:0 8px;">
+        <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>工具 ▾</span>
+      </button>
+      <div class="dropdown-menu" id="toolsDropdownMenu">
+        <div class="dropdown-item" id="btnOpenTemplateGallery">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <span>模版画廊</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" id="btnCopyPlain">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>复制纯文本版</span>
+        </div>
+        <div class="dropdown-item" id="btnSaveAsVersion">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          <span>另存为新版本</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" id="btnCopyMd">
+          <svg class="ui-svg" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>复制 Markdown</span>
+        </div>
+        <div class="dropdown-item" id="btnConnectFolder">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="12" cy="13" r="2"/></svg>
+          <span>直连本地</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <label class="dropdown-item" style="cursor:pointer;margin:0;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span>导入 JSON</span>
+          <input type="file" id="fileInput" accept=".json" style="display:none;">
+        </label>
+        <div class="dropdown-item" id="btnExportJson">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          <span>导出 JSON</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版本切换（一岗一份，清单由 Bridge 扫描 versions/ 现读） -->
+    <select class="select-ctrl" id="selectVersion" title="切换简历版本（一岗一份）" style="width:130px;height:28px;font-size:11.5px;display:none;"></select>
+
+    <!-- 投递追踪 -->
+    <a href="tracker.html" target="_blank" class="btn btn-ghost btn-sm" id="btnTracker" title="投递记录、阶段与跟进提醒" style="padding:0 8px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;color:var(--text-secondary);">
+      <svg class="ui-svg" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>投递追踪</span>
+    </a>
+
+    <!-- 全资产视觉与语义审查通道 -->
+    <a href="logo-audit.html" target="_blank" class="btn btn-ghost btn-sm" id="btnAuditGallery" title="45 个机构微标的官方比对与匹配测试" style="padding:0 8px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;color:var(--text-secondary);">
+      <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m9 11 2 2 4-4"/></svg>
+      <span>微标自检台</span>
+    </a>
+
+    <!-- 主导出按钮 -->
+    <button class="btn btn-primary btn-sm" id="btnPrintPdf" title="导出 PDF (Ctrl+P)" style="padding:0 10px;">
+      <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+      <span>导出 PDF</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===== 核心三栏布局主体 ===== -->
+<div class="app-body">
+  <!-- 第一栏：模块选择列表 (Left Sidebar) -->
+  <aside class="col-modules" id="colModules">
+    <div class="panel-header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;">
+      <span style="font-weight:700;font-size:13px;color:var(--text-primary);">模块管理</span>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btnHeaderAddModule" title="添加新模块" style="width:24px;height:24px;padding:0;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btnCloseModules" title="收起模块面板" style="width:24px;height:24px;padding:0;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modules-list" id="modulesList">
+      <!-- 动态由 JS 填充 -->
+    </div>
+    <div class="btn-add-module-box">
+      <button class="btn" id="btnOpenAddModal"><svg class="ui-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>添加模块</span></button>
+    </div>
+  </aside>
+
+  <!-- 第二栏：结构化编辑区 (Middle Panel) -->
+  <section class="col-editor" id="colEditor">
+    <div class="editor-tabs">
+      <div class="tab-pills">
+        <div class="tab-pill active" id="tabForm">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+          <span>表单</span>
+        </div>
+        <div class="tab-pill" id="tabMarkdown">
+          <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Markdown</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnExpandAllCards" style="height:22px;padding:0 6px;font-size:11px;color:var(--text-muted);" title="全部展开">全部展开</button>
+        <span style="color:var(--border);">|</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCollapseAllCards" style="height:22px;padding:0 6px;font-size:11px;color:var(--text-muted);" title="全部折叠">全部折叠</button>
+      </div>
+    </div>
+
+    <!-- 表单模式容器 -->
+    <div class="editor-content" id="formView">
+      <!-- 动态卡片由 JS 填充 -->
+    </div>
+
+    <!-- Markdown 模式容器 -->
+    <div class="markdown-editor-pane" id="markdownView">
+      <textarea class="markdown-textarea" id="markdownTextarea" placeholder="# 姓名&#10;&#10;## 专业技能&#10;..."></textarea>
+    </div>
+  </section>
+
+  <!-- 可拖拽调节编辑器宽度手柄 -->
+  <div class="panel-resizer" id="editorResizer" title="调整宽度"></div>
+
+  <!-- 第三栏：A4 实时预览区 (Right Canvas) -->
+  <main class="col-preview">
+    <!-- 快捷排版微调条 (Streamlined Tuning Bar — 零横向截断) -->
+    <div class="canvas-tuning-bar">
+      <div class="tuning-group">
+        <select class="select-ctrl" id="selectFontFamily" title="字体风格" style="width:105px;height:26px;font-size:11px;padding:0 4px;">
+          <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif">标准黑体</option>
+          <option value="'MiSans', -apple-system, 'PingFang SC', sans-serif">小米 MiSans</option>
+          <option value="'HarmonyOS Sans SC', -apple-system, sans-serif">华为鸿蒙</option>
+          <option value="'Noto Sans SC', sans-serif">思源黑体</option>
+          <option value="'PingFang SC', 'Hiragino Sans GB', sans-serif">苹果苹方</option>
+          <option value="'Microsoft YaHei', sans-serif">微软雅黑</option>
+          <option value="'Inter', -apple-system, sans-serif">Inter 极简</option>
+          <option value="'JetBrains Mono', monospace">JetBrains</option>
+          <option value="'Fira Code', monospace">Fira Code</option>
+          <option value="'Noto Serif SC', serif">思源宋体</option>
+          <option value="'Songti SC', 'SimSun', serif">雅宋体</option>
+        </select>
+
+        <select class="select-ctrl" id="selectFontSize" title="正文字号" style="width:70px;height:26px;font-size:11px;padding:0 4px;">
+          <option value="8.5pt">8.5pt</option>
+          <option value="8.6pt">8.6pt</option>
+          <option value="8.8pt">8.8pt</option>
+          <option value="9.0pt">9.0pt</option>
+          <option value="9.2pt">9.2pt</option>
+          <option value="9.5pt" selected>9.5pt</option>
+          <option value="10.0pt">10.0pt</option>
+        </select>
+
+        <select class="select-ctrl" id="selectLineHeight" title="行高行距" style="width:64px;height:26px;font-size:11px;padding:0 4px;">
+          <option value="1.32">1.32</option>
+          <option value="1.33">1.33</option>
+          <option value="1.34">1.34</option>
+          <option value="1.36">1.36</option>
+          <option value="1.38">1.38</option>
+          <option value="1.40">1.40</option>
+          <option value="1.42">1.42</option>
+          <option value="1.45" selected>1.45</option>
+          <option value="1.50">1.50</option>
+        </select>
+
+        <select class="select-ctrl" id="selectSectionMargin" title="板块段距" style="width:60px;height:26px;font-size:11px;padding:0 4px;">
+          <option value="3px">3px</option>
+          <option value="4px">4px</option>
+          <option value="5px">5px</option>
+          <option value="6px">6px</option>
+          <option value="7px">7px</option>
+          <option value="8px">8px</option>
+          <option value="10px" selected>10px</option>
+          <option value="12px">12px</option>
+        </select>
+
+        <select class="select-ctrl" id="selectPadding" title="页边距" style="width:68px;height:26px;font-size:11px;padding:0 4px;">
+          <option value="10mm">10mm</option>
+          <option value="12mm">12mm</option>
+          <option value="14mm" selected>14mm</option>
+          <option value="16mm">16mm</option>
+        </select>
+
+        <button class="btn btn-sm btn-active" id="btnToggleLogos" title="显示徽标" style="height:26px;padding:0 6px;font-size:11px;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>徽标</span>
+        </button>
+      </div>
+
+      <!-- 视口自适应与全屏审阅控制组 -->
+      <div class="tuning-group" style="margin-left:auto;">
+        <div class="btn-group">
+          <button class="btn btn-sm btn-active" id="btnFitPage" title="整页" style="height:26px;padding:0 7px;font-size:11px;">
+            <svg class="ui-svg" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="9" x2="15" y1="9" y2="15"/><line x1="15" x2="9" y1="9" y2="15"/></svg>
+            <span>整页</span>
+          </button>
+          <button class="btn btn-sm" id="btnFitWidth" title="适宽" style="height:26px;padding:0 7px;font-size:11px;">
+            <svg class="ui-svg" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>适宽</span>
+          </button>
+          <button class="btn btn-sm" id="btnFit100" title="实际大小" style="height:26px;padding:0 6px;font-size:11px;">
+            <span>100%</span>
+          </button>
+        </div>
+        <div class="btn-group" style="margin-left:2px;">
+          <button class="btn btn-sm btn-icon" id="btnZoomOut" title="缩小" style="height:26px;width:24px;">−</button>
+          <span id="zoomPercentText" style="font-size:11px;font-family:Consolas,monospace;min-width:32px;text-align:center;padding:0 2px;">90%</span>
+          <button class="btn btn-sm btn-icon" id="btnZoomIn" title="放大" style="height:26px;width:24px;">+</button>
+        </div>
+        <button class="btn btn-sm" id="btnToggleFocus" title="专注模式" style="margin-left:2px;height:26px;padding:0 6px;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 滚动视口 -->
+    <div class="viewport-scroll" id="viewportScroll">
+      <!-- 导入空状态屏 -->
+      <div class="drop-overlay" id="dropOverlay">
+        <div class="drop-box" id="dropBox">
+          <div style="margin-bottom:12px;color:var(--brand);display:flex;justify-content:center;"><svg style="width:40px;height:40px;" class="ui-svg" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <h3 style="font-size:16px;margin-bottom:6px;color:var(--text-primary);">拖拽 resume.json 到这里</h3>
+          <p style="font-size:12px;color:var(--text-muted);">或点击从本地选择文件开始编辑</p>
+        </div>
+      </div>
+
+      <!-- A4 画布 -->
+      <div class="resume-page tpl-classic" id="resumeCanvas" style="display:none;">
+        <!-- 由 JS 渲染 -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 添加模块模态框 ===== -->
+<div class="modal-overlay" id="addModuleModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span>添加简历模块</span>
+      <span class="action-icon" id="btnCloseModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="module-opt-btn" data-type="education" data-title="教育背景">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>
+        <span>教育背景</span>
+      </div>
+      <div class="module-opt-btn" data-type="skills" data-title="专业技能">
+        <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>专业技能</span>
+      </div>
+      <div class="module-opt-btn" data-type="experience" data-title="工作经历">
+        <svg class="ui-svg" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>工作经历</span>
+      </div>
+      <div class="module-opt-btn" data-type="projects" data-title="项目经历">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        <span>项目经历</span>
+      </div>
+      <div class="module-opt-btn" data-type="portfolio" data-title="开源作品">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        <span>开源作品</span>
+      </div>
+      <div class="module-opt-btn" data-type="awards" data-title="荣誉奖项">
+        <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>荣誉奖项</span>
+      </div>
+      <div class="module-opt-btn" data-type="certificates" data-title="资格证书">
+        <svg class="ui-svg" viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="3" rx="2"/><path d="m9 7 2 2 4-4"/><path d="M7 13h10"/></svg>
+        <span>资格证书</span>
+      </div>
+      <div class="module-opt-btn" data-type="languages" data-title="语言能力">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        <span>语言能力</span>
+      </div>
+      <div class="module-opt-btn" data-type="custom" data-title="自定义模块" style="grid-column: span 2;">
+        <svg class="ui-svg" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        <span>自定义模块</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 版式与排版自由定制模态框 (Layout Customizer) ===== -->
+<div class="modal-overlay" id="layoutCustomizerModal">
+  <div class="modal-card" style="width: 680px; max-width: 95vw; max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:16px;height:16px;color:var(--brand);" viewBox="0 0 24 24"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="1" x2="7" y1="14" y2="14"/><line x1="9" x2="15" y1="8" y2="8"/><line x1="17" x2="23" y1="16" y2="16"/></svg>
+        <span style="font-size:14px;font-weight:700;">版式定制</span>
+      </div>
+      <span class="action-icon" id="btnCloseLayoutModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+
+    <div class="layout-modal-body">
+      <!-- 1. 分割线风格定制 -->
+      <div class="layout-sec">
+        <div class="layout-sec-title">
+          <span>分割线</span>
+        </div>
+        <div class="layout-options-grid" id="optGridDivider">
+          <div class="layout-opt-btn" data-divider="solid">
+            <div class="layout-opt-preview"><div style="width:80%;height:1.5px;background:var(--brand);"></div></div>
+            <span>细实线</span>
+          </div>
+          <div class="layout-opt-btn" data-divider="gradient">
+            <div class="layout-opt-preview"><div style="width:80%;height:1.5px;background:linear-gradient(90deg, var(--brand), transparent);"></div></div>
+            <span>渐变线</span>
+          </div>
+          <div class="layout-opt-btn" data-divider="wing">
+            <div class="layout-opt-preview" style="gap:4px;"><div style="flex:1;height:1px;background:linear-gradient(90deg, transparent, var(--brand));"></div><div style="width:6px;height:6px;border-radius:50%;background:var(--brand);"></div><div style="flex:1;height:1px;background:linear-gradient(90deg, var(--brand), transparent);"></div></div>
+            <span>平衡线</span>
+          </div>
+          <div class="layout-opt-btn" data-divider="dashed">
+            <div class="layout-opt-preview"><div style="width:80%;border-top:1.5px dashed var(--brand);"></div></div>
+            <span>虚线</span>
+          </div>
+          <div class="layout-opt-btn" data-divider="thick">
+            <div class="layout-opt-preview"><div style="width:80%;height:3px;background:#0f172a;"></div></div>
+            <span>粗线</span>
+          </div>
+          <div class="layout-opt-btn" data-divider="none">
+            <div class="layout-opt-preview"><span style="font-size:11px;color:var(--text-muted);">留白</span></div>
+            <span>无分割线</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 标题前缀修饰 -->
+      <div class="layout-sec">
+        <div class="layout-sec-title">
+          <span>标题前缀</span>
+        </div>
+        <div class="layout-options-grid" id="optGridPrefix">
+          <div class="layout-opt-btn" data-prefix="bar">
+            <div class="layout-opt-preview" style="gap:5px;"><div style="width:3px;height:11px;background:var(--brand);border-radius:1px;"></div><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>竖条 |</span>
+          </div>
+          <div class="layout-opt-btn" data-prefix="dot">
+            <div class="layout-opt-preview" style="gap:5px;"><span style="color:var(--brand);font-size:9px;">●</span><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>圆点 ●</span>
+          </div>
+          <div class="layout-opt-btn" data-prefix="diamond">
+            <div class="layout-opt-preview" style="gap:5px;"><span style="color:var(--brand);font-size:9px;">◆</span><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>菱形 ◆</span>
+          </div>
+          <div class="layout-opt-btn" data-prefix="square">
+            <div class="layout-opt-preview" style="gap:5px;"><span style="color:var(--brand);font-size:9px;">■</span><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>方块 ■</span>
+          </div>
+          <div class="layout-opt-btn" data-prefix="index">
+            <div class="layout-opt-preview" style="gap:4px;"><span style="font-family:monospace;font-size:11px;font-weight:800;color:var(--brand);">01 /</span><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>序号</span>
+          </div>
+          <div class="layout-opt-btn" data-prefix="none">
+            <div class="layout-opt-preview"><span style="font-size:11px;font-weight:700;">经历</span></div>
+            <span>无前缀</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 列表要点符号 -->
+      <div class="layout-sec">
+        <div class="layout-sec-title">
+          <span>列表符号</span>
+        </div>
+        <div class="layout-options-grid" id="optGridBullet">
+          <div class="layout-opt-btn" data-bullet="disc">
+            <div class="layout-opt-preview" style="gap:6px;"><span style="color:var(--brand);font-weight:bold;">•</span><span style="font-size:11px;">核心要点</span></div>
+            <span>圆点 •</span>
+          </div>
+          <div class="layout-opt-btn" data-bullet="square">
+            <div class="layout-opt-preview" style="gap:6px;"><span style="color:var(--brand);font-size:10px;">■</span><span style="font-size:11px;">核心要点</span></div>
+            <span>方块 ■</span>
+          </div>
+          <div class="layout-opt-btn" data-bullet="dash">
+            <div class="layout-opt-preview" style="gap:6px;"><span style="color:var(--brand);font-weight:bold;">–</span><span style="font-size:11px;">核心要点</span></div>
+            <span>短横 –</span>
+          </div>
+          <div class="layout-opt-btn" data-bullet="arrow">
+            <div class="layout-opt-preview" style="gap:6px;"><span style="color:var(--brand);font-size:11px;">▸</span><span style="font-size:11px;">核心要点</span></div>
+            <span>箭头 ▸</span>
+          </div>
+          <div class="layout-opt-btn" data-bullet="check">
+            <div class="layout-opt-preview" style="gap:6px;"><svg class="ui-svg" style="width:11px;height:11px;color:var(--brand);" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span style="font-size:11px;">核心要点</span></div>
+            <span>勾选符号</span>
+          </div>
+          <div class="layout-opt-btn" data-bullet="none">
+            <div class="layout-opt-preview"><span style="font-size:11px;">无符号缩进</span></div>
+            <span>纯文字</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 色彩微调 -->
+      <div class="layout-sec">
+        <div class="layout-sec-title">
+          <span>色彩微调</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div class="form-field">
+            <label style="font-size:11px;">标题色</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="color" id="ctrlTitleColor" style="width:30px;height:28px;border:none;background:none;cursor:pointer;padding:0;" value="#1e40af">
+              <span id="titleColorHex" style="font-size:11px;font-family:monospace;color:var(--text-secondary);">#1e40af</span>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;padding:0 4px;height:22px;" id="btnResetTitleColor">重置</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label style="font-size:11px;">分割线色</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="color" id="ctrlDividerColor" style="width:30px;height:28px;border:none;background:none;cursor:pointer;padding:0;" value="#e2e8f0">
+              <span id="dividerColorHex" style="font-size:11px;font-family:monospace;color:var(--text-secondary);">#e2e8f0</span>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;padding:0 4px;height:22px;" id="btnResetDividerColor">重置</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label style="font-size:11px;">列表符色</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="color" id="ctrlBulletColor" style="width:30px;height:28px;border:none;background:none;cursor:pointer;padding:0;" value="#1e40af">
+              <span id="bulletColorHex" style="font-size:11px;font-family:monospace;color:var(--text-secondary);">#1e40af</span>
+              <button type="button" class="btn btn-ghost btn-sm" style="font-size:11px;padding:0 4px;height:22px;" id="btnResetBulletColor">重置</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:#ffffff;">
+      <button class="btn btn-sm btn-ghost" id="btnResetLayoutDefaults">恢复默认</button>
+      <button class="btn btn-sm btn-primary" id="btnConfirmLayoutModal">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 智能纠错与排版规范模态框 ===== -->
+<div class="modal-overlay" id="grammarModal">
+  <div class="modal-card" style="width: 560px; max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:16px;height:16px;color:var(--brand);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        <span style="font-size:14px;font-weight:700;">排版巡检</span>
+      </div>
+      <span class="action-icon" id="btnCloseGrammarModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+    <div class="grammar-modal-body" id="grammarResultsList" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <!-- 动态填充检查结果 -->
+    </div>
+    <div class="modal-footer" style="padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:#fafafa;">
+      <div id="grammarSummaryText" style="font-size:12px;color:var(--text-secondary);">准备检测...</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" id="btnCancelGrammar">关闭</button>
+        <button class="btn btn-sm btn-primary" id="btnApplyGrammarFixes">
+          <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="10" x2="3" y1="14" y2="21"/></svg>
+          <span>一键修复</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 模版画廊模态框 ===== -->
+<div class="modal-overlay" id="templateGalleryModal">
+  <div class="modal-card" style="width: 860px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:18px;height:18px;color:var(--brand);" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+        <span style="font-size:14px;font-weight:700;">简历模板</span>
+      </div>
+      <span class="action-icon" id="btnCloseTemplateModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+    <div class="gallery-modal-body" id="galleryGrid" style="flex:1;overflow-y:auto;padding:18px;display:grid;grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));gap:14px;">
+      <!-- 由 JS 渲染 7 套模板卡片 -->
+    </div>
+    <div class="modal-footer" style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;align-items:center;background:#fafafa;">
+      <button class="btn btn-sm" id="btnCloseGalleryBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 全量机构与项目图标库选择器模态框 ===== -->
+<div class="modal-overlay" id="iconPickerModal">
+  <div class="modal-card icon-picker-modal" style="width:760px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:18px;height:18px;color:var(--brand);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span style="font-size:14px;font-weight:700;">选择图标</span>
+      </div>
+      <span class="action-icon" id="btnCloseIconModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+
+    <!-- 精选库检索区：库只收录常用机构，其余一律由用户自行上传 -->
+    <div style="padding:12px 18px;border-bottom:1px solid var(--border);background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="form-input" id="officialQueryInput" placeholder="搜索常用机构（如 字节跳动、北京大学）" style="flex:1;height:32px;font-size:12px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnFetchOfficialLogo" style="height:32px;white-space:nowrap;padding:0 14px;">应用</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="text" class="form-input" id="customLogoUrlInput" placeholder="没收录？粘贴图片链接 (https://...) 或 SVG" style="flex:1;height:28px;font-size:11px;">
+        <button type="button" class="btn btn-sm" id="btnApplyCustomLogoUrl" style="height:28px;white-space:nowrap;">应用</button>
+        <button type="button" class="btn btn-sm" onclick="triggerLogoUpload()" title="上传 PNG / SVG / JPG，自动压缩到合适尺寸" style="height:28px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">
+          <svg class="ui-svg" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <span>上传 logo</span>
+        </button>
+        <input type="file" id="customLogoFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" style="display:none;">
+      </div>
+    </div>
+
+    <!-- 多门类大厂与机构矩阵切换标签栏 (支持左右快速翻移与自适应平滑滚动) -->
+    <div class="icon-tabs-wrapper" style="position:relative;display:flex;align-items:center;background:#ffffff;border-bottom:1px solid var(--border);">
+      <button type="button" class="tab-nav-btn tab-nav-prev" onclick="scrollIconTabs(-140)" title="向左滚动分类" style="width:24px;height:36px;border:none;background:linear-gradient(to right, #ffffff 60%, rgba(255,255,255,0));color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;flex-shrink:0;">
+        <svg class="ui-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div style="padding:8px 6px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-behavior:smooth;" id="iconCategoryTabs">
+        <!-- 动态由 JS 渲染各门类标签按钮 -->
+      </div>
+      <button type="button" class="tab-nav-btn tab-nav-next" onclick="scrollIconTabs(140)" title="向右滚动分类" style="width:24px;height:36px;border:none;background:linear-gradient(to left, #ffffff 60%, rgba(255,255,255,0));color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;flex-shrink:0;">
+        <svg class="ui-svg" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- 状态与数量统计提示 -->
+    <div style="padding:6px 18px 2px;font-size:11px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;background:#fafafa;">
+      <span id="iconCategoryTitle">推荐图标</span>
+      <span id="iconCountBadge" style="font-size:11px;background:var(--border);padding:1px 6px;border-radius:10px;color:var(--text-secondary);"></span>
+    </div>
+
+    <!-- 权威官方微标网格展示区 (自适应高度，无僵硬空白) -->
+    <div class="icon-grid-viewport" id="officialRecommendedGrid">
+      <!-- 由 JS 渲染 -->
+    </div>
+
+    <div class="modal-footer" style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:#ffffff;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-ghost" id="btnClearIcon" title="不显示图标" style="color:var(--text-secondary);display:inline-flex;align-items:center;gap:4px;"><svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg> <span>无图标</span></button>
+      </div>
+      <button class="btn btn-sm" id="btnConfirmIconModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 矢量图标库选择器 ===== -->
+<div class="modal-overlay" id="lucideIconPickerModal">
+  <div class="modal-card" style="width:700px;max-width:96vw;max-height:86vh;display:flex;flex-direction:column;box-sizing:border-box;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:16px;height:16px;color:var(--brand);" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span style="font-size:14px;font-weight:700;">选择图标</span>
+      </div>
+      <span class="action-icon" id="btnCloseLucideModal" style="cursor:pointer;"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+
+    <!-- 顶部精炼工具栏：搜索 + 业务分类（默认优先 Lucide，特殊图标为中国厂商官方矢量） -->
+    <div class="icon-picker-toolbar">
+      <div class="toolbar-row-top" style="display:flex;align-items:center;gap:12px;margin-bottom:0;">
+        <div class="icon-search-box" style="flex:1;">
+          <svg class="ui-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="icon-search-input" id="lucideSearchInput" placeholder="搜索图标（如 电话、微信、GitHub、奖项）..." oninput="filterLucideIcons(this.value)">
+        </div>
+        <!-- 业务分类筛选（无冗余厂商库分段，纯净功能归类） -->
+        <div class="category-pills" id="lucideCatTabs" style="display:flex;gap:6px;flex-wrap:nowrap;">
+          <button type="button" class="cat-pill active" onclick="switchLucideCat('all')">全部</button>
+          <button type="button" class="cat-pill" onclick="switchLucideCat('contact')">联系方式</button>
+          <button type="button" class="cat-pill" onclick="switchLucideCat('china')">中国平台</button>
+          <button type="button" class="cat-pill" onclick="switchLucideCat('honor')">荣誉亮点</button>
+          <button type="button" class="cat-pill" onclick="switchLucideCat('tech')">开发技术</button>
+        </div>
+        <span id="lucideCountBadge" class="icon-count-badge" style="font-size:12px;color:var(--text-muted);white-space:nowrap;"></span>
+      </div>
+    </div>
+
+    <!-- 2. 图标主网格视图（纯净卡片、大图标+精练中文单行、自适应排布、0截断） -->
+    <div id="lucideGridContainer" class="lucide-grid-viewport">
+      <!-- 由 JS 渲染纯净正方卡片 -->
+    </div>
+
+    <!-- 3. 底部选中与变体调谐控制坞 (严格单行，绝不折行) -->
+    <div id="lucideSelectedBar" class="lucide-dock">
+      <!-- 左：当前选中的图标与基本信息 -->
+      <div class="dock-left">
+        <div id="lucideSelectedIconPreview" class="dock-preview">
+          <svg class="ui-svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="dock-meta">
+          <span id="lucideSelectedName" class="dock-title">请选择图标</span>
+          <span id="lucideSelectedMeta" class="dock-sub">矢量图标</span>
+        </div>
+      </div>
+
+      <!-- 中：该图标的形态/样式变体无缝秒切按钮组 (如 描边·Lucide / 填充·Remix / 极简·Tabler) -->
+      <div id="lucideSelectedVariantsGroup" class="dock-variants">
+        <!-- 动态渲染形态按钮 -->
+      </div>
+
+      <!-- 右：操作按钮 -->
+      <div class="dock-actions">
+        <button type="button" class="btn btn-sm btn-ghost" onclick="promptCustomIconInput()" title="自定义粘贴 SVG 源码或图片 URL" style="border:1px dashed #cbd5e1;">+ 自定义</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="applySelectedLucideIcon('none')">无图标</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnConfirmSelectedLucide" onclick="confirmCurrentSelectedLucide()">应用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 智能单页溢出诊断与解决方案模态框 ===== -->
+<div class="modal-overlay" id="overflowModal">
+  <div class="modal-card overflow-modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:18px;height:18px;color:var(--danger);" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+        <span style="font-size:14px;font-weight:700;">单页优化</span>
+      </div>
+      <span class="action-icon" id="btnCloseOverflowModal"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+
+    <div style="padding:16px;">
+      <div class="overflow-alert-box">
+        <div style="flex:1;">
+          <div class="overflow-alert-title" id="overflowDiagTitle">内容超出单页</div>
+        </div>
+      </div>
+
+      <div class="overflow-solution-card">
+        <div class="overflow-sol-info">
+          <div class="overflow-sol-title" style="display:flex;align-items:center;gap:6px;"><svg class="ui-svg" style="color:var(--brand);" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> <span>微调字号与间距</span></div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="btnApplyAutoHarmonize">一键收敛</button>
+      </div>
+
+      <div class="overflow-solution-card">
+        <div class="overflow-sol-info">
+          <div class="overflow-sol-title" style="display:flex;align-items:center;gap:6px;"><svg class="ui-svg" style="color:var(--brand);" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg> <span>压缩末尾孤行</span></div>
+        </div>
+        <button class="btn btn-sm" id="btnTrimOrphanWords">压缩</button>
+      </div>
+
+      <div class="overflow-solution-card">
+        <div class="overflow-sol-info">
+          <div class="overflow-sol-title" style="display:flex;align-items:center;gap:6px;"><svg class="ui-svg" style="color:var(--brand);" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg> <span>扩展双页排版</span></div>
+        </div>
+        <button class="btn btn-sm" id="btnSwitchTwoPages">切换双页</button>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;background:#fafafa;">
+      <button class="btn btn-sm" id="btnCloseOverflowBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 证件照与形象照设置模态框 (全面杜绝系统原生文件框拦截，支持拖拽、剪贴板一键粘贴、链接与路径) ===== -->
+<div class="modal-overlay" id="avatarUploadModal">
+  <div class="modal-card avatar-upload-card" style="width:580px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="ui-svg" style="width:18px;height:18px;color:var(--brand);" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span style="font-size:14px;font-weight:700;">证件照与形象照设置</span>
+      </div>
+      <span class="action-icon" id="btnCloseAvatarModal" onclick="closeAvatarUploadModal()" style="cursor:pointer;"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+
+    <div style="padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;flex:1;">
+      <!-- 上半区：当前预览 与 拖拽/粘贴大工作区 -->
+      <div style="display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:stretch;">
+        <!-- 左侧：实时预览卡片 -->
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;">
+          <div id="modalAvatarPreviewContainer" style="width:80px;height:105px;border:1px solid #cbd5e1;border-radius:4px;overflow:hidden;background:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.06);position:relative;">
+            <img id="modalAvatarPreviewImg" alt="" style="width:100%;height:100%;object-fit:cover;display:none;">
+            <div id="modalAvatarPreviewEmpty" style="display:flex;flex-direction:column;align-items:center;color:#94a3b8;gap:4px;">
+              <svg class="ui-svg" viewBox="0 0 24 24" style="width:24px;height:24px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span style="font-size:10px;">暂无照片</span>
+            </div>
+          </div>
+          <span id="modalAvatarSpecLabel" style="font-size:11px;font-weight:600;color:var(--text-secondary);margin-top:8px;">1寸照 (25×35mm)</span>
+          <span id="modalAvatarPosLabel" style="font-size:10px;color:#94a3b8;margin-top:2px;">右对齐</span>
+        </div>
+
+        <!-- 右侧：拖拽放置与剪贴板粘贴工作区 -->
+        <div id="modalAvatarDropZone" class="avatar-dropzone"
+          ondragover="event.preventDefault();event.stopPropagation();this.classList.add('drag-over');"
+          ondragleave="this.classList.remove('drag-over');"
+          ondrop="event.preventDefault();event.stopPropagation();this.classList.remove('drag-over');handleAvatarDrop(event);">
+          <svg class="ui-svg" viewBox="0 0 24 24" style="width:32px;height:32px;color:var(--brand);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <div style="font-size:13px;font-weight:700;color:var(--brand);">
+            拖拽图片至此处，或直接按 Ctrl+V 粘贴
+          </div>
+          <div style="font-size:11px;color:#64748b;line-height:1.4;">
+            支持微信/QQ/系统截图一键粘贴，或从文件夹拖拽放入<br>
+            <span style="color:#94a3b8;font-size:10.5px;">（无需系统文件选择框，支持 JPG/PNG/WebP/SVG）</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button type="button" class="btn btn-sm btn-ghost" onclick="pasteFromClipboard()" style="height:26px;padding:0 10px;font-size:11px;background:#ffffff;border:1px solid #cbd5e1;display:inline-flex;align-items:center;gap:4px;">
+              <svg class="ui-svg" viewBox="0 0 24 24" style="width:13px;height:13px;"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              <span>粘贴剪贴板图片</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中部区：网络链接与相对路径直接填入 -->
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <label style="font-size:11.5px;font-weight:700;color:var(--text-secondary);display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+          <svg class="ui-svg" viewBox="0 0 24 24" style="width:14px;height:14px;color:var(--brand);"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>图片网络链接或相对路径 (免上传)</span>
+        </label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="modalAvatarUrlInput" class="form-input" placeholder="输入 https://... 或相对路径如 assets/photo.jpeg" style="flex:1;height:30px;font-size:12px;">
+          <button type="button" class="btn btn-sm" onclick="applyModalAvatarUrl()" style="height:30px;padding:0 12px;font-size:12px;">应用链接</button>
+        </div>
+      </div>
+
+      <!-- 规格与排版属性调节 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px 14px;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <!-- 尺寸选择 -->
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11.5px;font-weight:600;color:var(--text-secondary);">寸照规格:</span>
+            <div class="segmented-control" style="display:inline-flex;background:#e2e8f0;padding:2px;border-radius:5px;gap:2px;">
+              <button type="button" class="btn btn-sm" id="modalBtnSize1Inch" onclick="setModalAvatarSize('1inch')" style="height:22px;padding:0 8px;font-size:11px;">1寸</button>
+              <button type="button" class="btn btn-sm" id="modalBtnSizeSmall1" onclick="setModalAvatarSize('small-1inch')" style="height:22px;padding:0 8px;font-size:11px;">小1寸</button>
+              <button type="button" class="btn btn-sm" id="modalBtnSize2Inch" onclick="setModalAvatarSize('2inch')" style="height:22px;padding:0 8px;font-size:11px;">2寸</button>
+            </div>
+          </div>
+
+          <!-- 位置选择 -->
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11.5px;font-weight:600;color:var(--text-secondary);">对齐位置:</span>
+            <div class="segmented-control" style="display:inline-flex;background:#e2e8f0;padding:2px;border-radius:5px;gap:2px;">
+              <button type="button" class="btn btn-sm" id="modalBtnPosRight" onclick="setModalAvatarPos('right')" style="height:22px;padding:0 8px;font-size:11px;">右对齐</button>
+              <button type="button" class="btn btn-sm" id="modalBtnPosLeft" onclick="setModalAvatarPos('left')" style="height:22px;padding:0 8px;font-size:11px;">左对齐</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 显隐开关与删除 -->
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="modalChkShowAvatar" onchange="toggleModalShowAvatar(this.checked)">
+            <span>启用证件照显示</span>
+          </label>
+          <button type="button" class="btn btn-sm btn-ghost" onclick="clearModalAvatar()" style="height:24px;padding:0 8px;font-size:11px;color:#ef4444;">
+            <svg class="ui-svg" viewBox="0 0 24 24" style="width:12px;height:12px;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span>清除照片</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer" style="padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:#fafafa;">
+      <span style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:5px;">
+        <svg class="ui-svg" viewBox="0 0 24 24" style="width:13px;height:13px;color:var(--brand);"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>提示：在弹窗内直接按 <strong>Ctrl+V</strong> 即可一键粘贴截图或剪贴板图片</span>
+      </span>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sm" id="btnCancelAvatarModal" onclick="closeAvatarUploadModal()">关闭</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnConfirmAvatarModal" onclick="confirmAndApplyAvatarModal()">保存并生效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 自定义精致确认对话框 (彻底告别浏览器原生丑陋 confirm 弹窗) ===== -->
+<div class="modal-overlay" id="customConfirmModal" style="z-index: 2000;">
+  <div class="modal-card" style="width: 380px; max-width: 90vw; padding: 22px; text-align: center; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+    <div id="confirmModalIconWrap" style="width: 48px; height: 48px; border-radius: 50%; background: #fee2e2; color: #ef4444; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+      <svg class="ui-svg" viewBox="0 0 24 24" style="width: 24px; height: 24px; stroke-width: 2;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+    </div>
+    <div id="confirmModalTitle" style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
+      删除确认
+    </div>
+    <div id="confirmModalMessage" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+      确定要删除此内容吗？删除后可在历史记录中撤销。
+    </div>
+    <div style="display: flex; gap: 10px; justify-content: center;">
+      <button type="button" class="btn" id="confirmModalCancelBtn" onclick="closeConfirmModal()" style="flex: 1; height: 32px; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text-primary);">
+        取消
+      </button>
+      <button type="button" class="btn" id="confirmModalOkBtn" onclick="handleConfirmModalOk()" style="flex: 1; height: 32px; font-size: 12px; background: #ef4444; color: #ffffff; border: none; font-weight: 600;">
+        确认删除
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 自定义精致输入对话框 (彻底告别浏览器原生丑陋 prompt 弹窗) ===== -->
+<div class="modal-overlay" id="customPromptModal" style="z-index: 2000;">
+  <div class="modal-card" style="width: 420px; max-width: 92vw; padding: 20px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+      <span id="promptModalTitle" style="font-size: 14px; font-weight: 700; color: var(--text-primary);">请输入</span>
+      <span class="action-icon" onclick="closePromptModal()" style="cursor: pointer;"><svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+    </div>
+    <div id="promptModalMessage" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;"></div>
+    <input type="text" id="promptModalInput" class="form-input" style="width: 100%; height: 32px; font-size: 12.5px; margin-bottom: 16px; box-sizing: border-box;" onkeydown="if(event.key==='Enter')confirmPromptModal();">
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button type="button" class="btn btn-sm" onclick="closePromptModal()">取消</button>
+      <button type="button" class="btn btn-sm btn-primary" id="promptModalOkBtn" onclick="confirmPromptModal()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 浮动 Toast 提示 -->
+<div class="toast-msg" id="toastMsg">已保存</div>
+
+<!-- 全局独立照片上传 input (确保任意入口点击均可 100% 呼起本地文件选择器) -->
+<input type="file" id="globalAvatarInput" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" style="display:none;" onchange="handleDirectAvatarUpload(this)">
+
+<!-- 模块化核心逻辑引擎脚本 -->
+<script src="js/tokens.js"></script>
+<script src="js/core/layout-solver.js"></script>
+<script src="js/core/typography-linter.js"></script>
+<script src="js/lucide-icons.js"></script>
+<script src="js/templates-data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/onepage-engine.js"></script>
+<script src="js/editor-markdown.js"></script>
+<script src="js/editor-actions.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/app.js"></script>
+  <script src="js/versions.js"></script>
+  <script src="js/plain-text.js"></script>
+</body>
+</html>

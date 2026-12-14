@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "language": "en",
+    "page_target": 1,
+    "template": "classic",
+    "theme_color": "#1e40af",
+    "show_logos": true,
+    "font_size": "9.5pt",
+    "line_height": 1.35,
+    "section_margin": 6,
+    "padding": "16mm",
+    "label": "English · General"
+  },
+  "basics": {
+    "name": "Ming Li",
+    "target_position": "Backend Engineer (Go / High-Concurrency Systems)",
+    "phone": "+86 138 0000 0000",
+    "email": "example@mail.com",
+    "city": "Shanghai, China · Available immediately",
+    "expected_salary": "Open to discussion",
+    "job_status": "Class of 2026",
+    "degree": "B.Eng. in Computer Science",
+    "website": "github.com/example-dev",
+    "show_avatar": false,
+    "contacts": [
+      {
+        "id": "c-gh",
+        "icon": "github",
+        "label": "GitHub",
+        "value": "github.com/example-dev"
+      }
+    ],
+    "tags": [
+      {
+        "id": "t-1",
+        "text": "First-Class Scholarship (Top 5%)",
+        "icon": "award",
+        "variant": "solid"
+      },
+      {
+        "id": "t-2",
+        "text": "Open-source project · 1.2k stars",
+        "icon": "sparkles",
+        "variant": "solid"
+      },
+      {
+        "id": "t-3",
+        "text": "High-concurrency backend · 3,000+ QPS",
+        "icon": "code",
+        "variant": "solid"
+      }
+    ],
+    "summary": "Sample data — replace every line with your own experience. B.Eng. in Computer Science with backend internship experience; worked on service governance and reliability for a 3,000+ QPS trading system; comfortable with Go, distributed caching and message queues, able to own the full path from API design to load-test tuning."
+  },
+  "sections": [
+    {
+      "id": "sec-edu",
+      "type": "education",
+      "title": "EDUCATION",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "edu-1",
+          "title": "Huazhong University of Science and Technology — Computer Science",
+          "subtitle": "B.Eng.",
+          "date": "Sep 2022 – Jun 2026",
+          "city": "",
+          "school": "Huazhong University of Science and Technology",
+          "major": "Computer Science",
+          "degree": "B.Eng.",
+          "company": "",
+          "department": "",
+          "position": "B.Eng.",
+          "project_name": "Huazhong University of Science and Technology — Computer Science",
+          "role": "B.Eng.",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [],
+          "bullets": [
+            {
+              "id": "b-edu-1",
+              "text": "GPA **3.8 / 4.0**, top 5% of major. Coursework: Data Structures, Operating Systems, Computer Networks, Database Systems."
+            },
+            {
+              "id": "b-edu-2",
+              "text": "First-Class University Scholarship (2023, 2024); Second Prize, ACM Campus Contest."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-exp",
+      "type": "experience",
+      "title": "EXPERIENCE",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "exp-1",
+          "title": "Xingye Tech — Trading Platform",
+          "subtitle": "Backend Engineering Intern",
+          "date": "Jul 2025 – Dec 2025",
+          "city": "Shanghai",
+          "school": "",
+          "major": "",
+          "degree": "Backend Engineering Intern",
+          "company": "Xingye Tech",
+          "department": "Trading Platform",
+          "position": "Backend Engineering Intern",
+          "project_name": "Xingye Tech — Trading Platform",
+          "role": "Backend Engineering Intern",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "Kafka",
+            "MySQL"
+          ],
+          "bullets": [
+            {
+              "id": "b-exp-1",
+              "text": "Cut order-query P99 from **380 ms to 42 ms** by moving hot data into a **multi-level Redis cache** and blocking cache penetration with a Bloom filter."
+            },
+            {
+              "id": "b-exp-2",
+              "text": "Used **Kafka** to absorb peak write traffic; smoothed a 5x burst without dropping a single order."
+            },
+            {
+              "id": "b-exp-3",
+              "text": "Built a **rate-limiting component** (token bucket + sliding window) now serving **20,000 QPS**; documented it so two other teams could adopt it."
+            }
+          ]
+        },
+        {
+          "id": "exp-2",
+          "title": "Yuntu Data — Data Platform",
+          "subtitle": "Backend Engineering Intern",
+          "date": "Dec 2024 – May 2025",
+          "city": "Hangzhou",
+          "school": "",
+          "major": "",
+          "degree": "Backend Engineering Intern",
+          "company": "Yuntu Data",
+          "department": "Data Platform",
+          "position": "Backend Engineering Intern",
+          "project_name": "Yuntu Data — Data Platform",
+          "role": "Backend Engineering Intern",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "ClickHouse",
+            "gRPC",
+            "scheduling"
+          ],
+          "bullets": [
+            {
+              "id": "b-exp2-1",
+              "text": "Rebuilt the report-export pipeline: replaced synchronous export with **gRPC streaming shards** driven by a task table, cutting average large-report time from **12 minutes to 90 seconds**."
+            },
+            {
+              "id": "b-exp2-2",
+              "text": "Moved metric queries to **ClickHouse materialized views**; migrated load for 7 high-frequency dashboards off MySQL and cut primary-database CPU peak by **35%**."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-os",
+      "type": "opensource",
+      "title": "OPEN SOURCE",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "os-1",
+          "title": "Open-source URL shortener",
+          "subtitle": "Maintainer",
+          "date": "Sep 2024 – Mar 2025",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "Maintainer",
+          "company": "",
+          "department": "",
+          "position": "Maintainer",
+          "project_name": "Open-source URL shortener",
+          "role": "Maintainer",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "sharding"
+          ],
+          "bullets": [
+            {
+              "id": "b-os-1",
+              "text": "Designed **Base62 ID generation + shard routing**; single-instance write throughput **12,000 QPS**, **1.2k stars** on GitHub."
+            },
+            {
+              "id": "b-os-2",
+              "text": "Added load-test scripts and benchmark docs; reproduced and fixed 7 concurrency bugs reported by the community."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-proj",
+      "type": "projects",
+      "title": "PROJECTS",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "proj-1",
+          "title": "Minimal video backend",
+          "subtitle": "Core developer",
+          "date": "Mar 2024 – Jun 2024",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "Core developer",
+          "company": "",
+          "department": "",
+          "position": "Core developer",
+          "project_name": "Minimal video backend",
+          "role": "Core developer",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Gin",
+            "MySQL",
+            "Redis",
+            "MinIO"
+          ],
+          "bullets": [
+            {
+              "id": "b-proj-1",
+              "text": "Built upload, transcoding-callback and feed pipelines; a **push-pull hybrid feed** cut cold-start fetch latency by **60%**."
+            },
+            {
+              "id": "b-proj-2",
+              "text": "Served objects through **MinIO with pre-signed URLs**, keeping large files off the application servers."
+            }
+          ]
+        },
+        {
+          "id": "proj-2",
+          "title": "Distributed rate limiter",
+          "subtitle": "Solo project",
+          "date": "Jan 2024 – Apr 2024",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "Solo project",
+          "company": "",
+          "department": "",
+          "position": "Solo project",
+          "project_name": "Distributed rate limiter",
+          "role": "Solo project",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "sliding window"
+          ],
+          "bullets": [
+            {
+              "id": "b-proj2-1",
+              "text": "Implemented **sliding-window + token-bucket** rate limiting with **Redis Lua** for atomicity; verified **20,000 QPS** on a single node with zero judgement error."
+            },
+            {
+              "id": "b-proj2-2",
+              "text": "Shipped annotation-based adoption and hot rule reload; reused by 3 business lines, reducing integration effort from ~5 lines of code to a single annotation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-skills",
+      "type": "skills",
+      "title": "SKILLS",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "sk-1",
+          "title": "",
+          "subtitle": "Technical Skills",
+          "date": "",
+          "bullets": [
+            {
+              "id": "b-sk-1",
+              "text": "**Languages:** Go (goroutine scheduling, channels, GC and escape analysis); Python; C/C++; solid data structures and algorithms."
+            },
+            {
+              "id": "b-sk-2",
+              "text": "**Concurrency & distributed systems:** CAP/BASE trade-offs, distributed transactions; Redis cache governance (penetration, stampede, avalanche); Kafka for peak shaving."
+            },
+            {
+              "id": "b-sk-3",
+              "text": "**Storage & tooling:** MySQL index tuning and sharding; Docker, Git, CI pipelines; basic observability with Prometheus and Grafana."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

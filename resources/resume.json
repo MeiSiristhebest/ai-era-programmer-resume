@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "language": "zh",
+    "page_target": 1,
+    "template": "flagship",
+    "theme_color": "#1e40af",
+    "show_logos": true,
+    "font_size": "9.0pt",
+    "line_height": 1.38,
+    "section_margin": 6,
+    "padding": "14mm",
+    "label": "中文 · 通用版"
+  },
+  "basics": {
+    "name": "李明",
+    "target_position": "后端开发工程师 (Go / 高并发)",
+    "phone": "138-0000-0000",
+    "email": "example@mail.com",
+    "city": "上海 / 随时到岗",
+    "expected_salary": "面议",
+    "job_status": "2026 届应届毕业生",
+    "degree": "工学学士",
+    "website": "github.com/example-dev",
+    "show_avatar": false,
+    "contacts": [
+      {
+        "id": "c-gh",
+        "icon": "github",
+        "label": "GitHub",
+        "value": "github.com/example-dev"
+      }
+    ],
+    "tags": [
+      {
+        "id": "t-1",
+        "text": "校级一等奖学金 (专业前 5%)",
+        "icon": "award",
+        "variant": "solid"
+      },
+      {
+        "id": "t-2",
+        "text": "开源项目 1.2k Star",
+        "icon": "sparkles",
+        "variant": "solid"
+      },
+      {
+        "id": "t-3",
+        "text": "高并发服务端实战 (3,000+ QPS)",
+        "icon": "code",
+        "variant": "solid"
+      }
+    ],
+    "summary": "示例数据，请整份替换成你的真实经历。计算机科学与技术本科，具备互联网后端研发实习背景，参与过 3,000+ QPS 业务的服务治理与稳定性建设；熟悉 Go 语言、分布式缓存与消息队列，能独立完成从接口设计到压测调优的完整链路。"
+  },
+  "sections": [
+    {
+      "id": "sec-edu",
+      "type": "education",
+      "title": "教育背景与核心荣誉",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "edu-1",
+          "title": "华中科技大学 ｜ 计算机科学与技术",
+          "subtitle": "工学学士",
+          "date": "2022.09 – 2026.06",
+          "city": "",
+          "school": "华中科技大学",
+          "major": "计算机科学与技术",
+          "degree": "工学学士",
+          "company": "",
+          "department": "",
+          "position": "工学学士",
+          "project_name": "华中科技大学 ｜ 计算机科学与技术",
+          "role": "工学学士",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [],
+          "bullets": [
+            {
+              "id": "b-edu-1",
+              "text": "GPA **3.8 / 4.0**，专业排名前 5%，核心课程：数据结构、操作系统、计算机网络、数据库系统。"
+            },
+            {
+              "id": "b-edu-2",
+              "text": "校级一等奖学金（2023、2024）、ACM 校赛二等奖。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-exp",
+      "type": "experience",
+      "title": "实习经历",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "exp-1",
+          "title": "星野科技 ｜ 交易平台部",
+          "subtitle": "后端研发实习生",
+          "date": "2025.07 – 2025.12",
+          "city": "上海",
+          "school": "",
+          "major": "",
+          "degree": "后端研发实习生",
+          "company": "星野科技",
+          "department": "交易平台部",
+          "position": "后端研发实习生",
+          "project_name": "星野科技 ｜ 交易平台部",
+          "role": "后端研发实习生",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "Kafka",
+            "MySQL"
+          ],
+          "bullets": [
+            {
+              "id": "b-exp-1",
+              "text": "负责订单查询接口的性能治理：将热点数据下沉到 **Redis 多级缓存**，配合布隆过滤器压住缓存穿透，P99 从 **380ms 降到 42ms**。"
+            },
+            {
+              "id": "b-exp-2",
+              "text": "用 **Kafka** 承接下单峰值流量做削峰，配合本地事务表保证最终一致性，峰值 **3,000+ QPS** 期间零超卖、零消息丢失。"
+            },
+            {
+              "id": "b-exp-3",
+              "text": "接入链路追踪与慢查询告警，把接口错误率从 **0.6% 降到 0.05%**，并沉淀一份排障 SOP 交给值班同学。"
+            }
+          ]
+        },
+        {
+          "id": "exp-2",
+          "title": "云途数据 ｜ 数据平台部",
+          "subtitle": "后端研发实习生",
+          "date": "2024.12 – 2025.05",
+          "city": "杭州",
+          "school": "",
+          "major": "",
+          "degree": "后端研发实习生",
+          "company": "云途数据",
+          "department": "数据平台部",
+          "position": "后端研发实习生",
+          "project_name": "云途数据 ｜ 数据平台部",
+          "role": "后端研发实习生",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "ClickHouse",
+            "gRPC",
+            "调度"
+          ],
+          "bullets": [
+            {
+              "id": "b-exp2-1",
+              "text": "负责报表导出链路重构：把同步导出改成 **gRPC 流式分片** + 任务表驱动，大报表平均耗时从 **12 分钟降到 90 秒**。"
+            },
+            {
+              "id": "b-exp2-2",
+              "text": "为指标查询接入 **ClickHouse 物化视图**，把 7 个高频看板的查询压力从 MySQL 迁走，主库 CPU 峰值下降 **35%**。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-os",
+      "type": "opensource",
+      "title": "开源贡献与课题实战",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "os-1",
+          "title": "开源短链服务 ｜ 主要维护者",
+          "subtitle": "主要维护者",
+          "date": "2024.09 – 2025.03",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "主要维护者",
+          "company": "",
+          "department": "",
+          "position": "主要维护者",
+          "project_name": "开源短链服务 ｜ 主要维护者",
+          "role": "主要维护者",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "分库分表"
+          ],
+          "bullets": [
+            {
+              "id": "b-os-1",
+              "text": "设计 **Base62 发号 + 分片路由**方案，单实例写入吞吐 **12,000 QPS**，累计 **1.2k Star**。"
+            },
+            {
+              "id": "b-os-2",
+              "text": "补充压测脚本与 benchmark 文档，把社区反馈的 7 个并发缺陷逐个复现并修复。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-proj",
+      "type": "projects",
+      "title": "核心项目实战",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "proj-1",
+          "title": "极简短视频服务端 ｜ 核心研发",
+          "subtitle": "核心研发",
+          "date": "2024.03 – 2024.06",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "核心研发",
+          "company": "",
+          "department": "",
+          "position": "核心研发",
+          "project_name": "极简短视频服务端 ｜ 核心研发",
+          "role": "核心研发",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Gin",
+            "MySQL",
+            "Redis",
+            "MinIO"
+          ],
+          "bullets": [
+            {
+              "id": "b-proj-1",
+              "text": "实现视频上传、转码回调与 Feed 流三段链路，Feed 采用 **推拉结合**，冷启动回源耗时降低 **60%**。"
+            },
+            {
+              "id": "b-proj-2",
+              "text": "用 **MinIO + 预签名 URL** 承载对象存储，避免大文件走应用层转发，带宽占用下降一半。"
+            }
+          ]
+        },
+        {
+          "id": "proj-2",
+          "title": "分布式限流组件 ｜ 独立开发",
+          "subtitle": "独立开发",
+          "date": "2024.01 – 2024.04",
+          "city": "",
+          "school": "",
+          "major": "",
+          "degree": "独立开发",
+          "company": "",
+          "department": "",
+          "position": "独立开发",
+          "project_name": "分布式限流组件 ｜ 独立开发",
+          "role": "独立开发",
+          "logo_url": "",
+          "icon_id": "",
+          "tags": [
+            "Go",
+            "Redis",
+            "滑动窗口"
+          ],
+          "bullets": [
+            {
+              "id": "b-proj2-1",
+              "text": "实现 **滑动窗口 + 令牌桶** 双算法限流，基于 Redis Lua 保证原子性，单机实测 **20,000 QPS** 判定零误差。"
+            },
+            {
+              "id": "b-proj2-2",
+              "text": "提供注解式接入与动态规则热更新，已有 3 个业务线复用，接入成本从改 5 行代码降到 1 个注解。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec-skills",
+      "type": "skills",
+      "title": "专业技能清单",
+      "visible": true,
+      "style": "default",
+      "entries": [
+        {
+          "id": "sk-1",
+          "title": "",
+          "subtitle": "专业技能清单",
+          "date": "",
+          "bullets": [
+            {
+              "id": "b-sk-1",
+              "text": "【编程语言】熟练 **Go**（Goroutine 调度、Channel、GC 与逃逸分析）；掌握 Python、C/C++；扎实的数据结构与算法功底。"
+            },
+            {
+              "id": "b-sk-2",
+              "text": "【高并发与分布式】熟悉 CAP / BASE 与分布式事务常见方案；熟练 Redis 缓存治理（穿透、击穿、雪崩）与 Kafka 削峰异步。"
+            },
+            {
+              "id": "b-sk-3",
+              "text": "【存储与工程化】熟悉 MySQL 索引优化与分库分表；掌握 Docker、Git、CI 流水线；能用 Prometheus + Grafana 做基础可观测性建设。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
