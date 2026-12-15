@@ -608,7 +608,7 @@ class TestOfficialLogoService(unittest.TestCase):
         """资产存在 + 内联缓存与磁盘一致（防止手工漏更新 logos-cache.js）"""
         proc = subprocess.run(
             [sys.executable, str(BASE_DIR / "scripts" / "build_logo_cache.py"), "--check"],
-            capture_output=True, text=True, encoding="utf-8",
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 

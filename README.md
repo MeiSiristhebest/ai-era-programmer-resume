@@ -241,7 +241,7 @@ Contributions are welcome! Please follow these standards before submitting pull 
 
 ## 📜 License
 
-Distributed under the [MIT License](LICENSE). Copyright (c) 2026 the contributors.
+Distributed under the [MIT License](LICENSE). Copyright (c) 2026 MeiSiristhebest.
 
 ---
 

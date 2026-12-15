@@ -240,7 +240,7 @@ ai-era-programmer-resume/
 
 ## 📜 开源许可
 
-本项目基于 [MIT 许可证](LICENSE) 开源。Copyright (c) 2026 the contributors.
+本项目基于 [MIT 许可证](LICENSE) 开源。Copyright (c) 2026 MeiSiristhebest.
 
 ---
 
