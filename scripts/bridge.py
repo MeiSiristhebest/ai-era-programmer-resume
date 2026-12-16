@@ -26,9 +26,10 @@ from pathlib import Path
 # Windows GBK 终端编码兼容
 if sys.platform.startswith("win"):
     try:
-        if hasattr(sys.stdout, "reconfigure"):
-            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+        for _stream in (sys.stdout, sys.stderr):
+            _reconf = getattr(_stream, "reconfigure", None)
+            if callable(_reconf):
+                _reconf(encoding="utf-8", errors="replace")
     except Exception:
         pass
 
@@ -40,6 +41,8 @@ LOCAL_ORIGIN_RE = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?
 state_lock = threading.Lock()
 last_mtime = 0
 last_content_hash = ""
+# 版本文件内容哈希（供 _handle_save 与 file_watcher 共享，用于回声消除）
+version_hashes: dict[str, str] = {}
 sse_clients: list = []
 sse_lock = threading.Lock()
 
@@ -178,7 +181,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
     def base_dir(self) -> Path:
         return getattr(self.server, "base_dir", Path("."))
 
-    def log_message(self, fmt, *args):
+    def log_message(self, format, *args):
         pass
 
     def _get_allowed_origin(self):
@@ -383,11 +386,16 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
 
         with state_lock:
             atomic_write_bytes(resume_path, formatted)
-            last_content_hash = compute_bytes_hash(formatted)
-            try:
-                last_mtime = resume_path.stat().st_mtime_ns
-            except OSError:
-                pass
+            new_hash = compute_bytes_hash(formatted)
+            if name and name != "resume.json":
+                # 版本文件：只记录到版本哈希表，不碰主简历的追踪状态
+                version_hashes[str(resume_path)] = new_hash
+            else:
+                last_content_hash = new_hash
+                try:
+                    last_mtime = resume_path.stat().st_mtime_ns
+                except OSError:
+                    pass
 
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -430,6 +438,15 @@ def file_watcher(base_dir: Path, interval: float = 0.4):
                     prev = version_stamps.get(str(f))
                     version_stamps[str(f)] = stamp
                     if prev is not None and prev != stamp:
+                        # 与主 resume.json 一致：内容哈希未变则视为自身保存的回声，不推送
+                        try:
+                            content_hash = compute_bytes_hash(f.read_bytes())
+                        except OSError:
+                            continue
+                        key = str(f)
+                        if version_hashes.get(key) == content_hash:
+                            continue
+                        version_hashes[key] = content_hash
                         notify_sse_clients()
 
             if not resume_path.exists():
@@ -447,6 +464,14 @@ def file_watcher(base_dir: Path, interval: float = 0.4):
             notify_sse_clients()
         except Exception:
             pass
+
+
+class BridgeServer(http.server.ThreadingHTTPServer):
+    """带 base_dir 属性的 HTTP 服务（供 BridgeHandler 读取简历目录）"""
+
+    daemon_threads = True
+    allow_reuse_address = True
+    base_dir: Path = Path(".")
 
 
 def main():
@@ -473,18 +498,21 @@ def main():
     watcher.start()
 
     # 端口被占时自动向后找空位（最多试 10 个），不要把用户挡在门外
-    server = None
+    server: BridgeServer | None = None
     port = args.port
     for offset in range(10):
         port = args.port + offset
         try:
-            server = http.server.ThreadingHTTPServer((args.host, port), BridgeHandler)
+            server = BridgeServer((args.host, port), BridgeHandler)
             break
         except OSError:
             if offset == 9:
                 print(f"[ERROR] {args.port}~{args.port + 9} 全部被占用，用 --port 指定其它端口")
                 sys.exit(1)
             print(f"  * 端口 {port} 被占用，尝试 {port + 1}")
+    if server is None:
+        print("[ERROR] 无法创建 HTTP 服务")
+        sys.exit(1)
     if port != args.port:
         print(f"  * 实际监听端口: {port}（原 {args.port} 被占用）")
     server.daemon_threads = True

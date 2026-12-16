@@ -40,11 +40,16 @@
   }
 
   function render(select) {
-    select.innerHTML = items.map(it => {
+    select.textContent = '';
+    const cur = current();
+    for (const it of items) {
       const tag = it.language === 'en' ? 'EN' : '中';
-      const label = `${tag} · ${it.label}`;
-      return `<option value="${it.file}"${it.file === current() ? ' selected' : ''}>${label}</option>`;
-    }).join('');
+      const opt = document.createElement('option');
+      opt.value = it.file;
+      opt.textContent = `${tag} · ${it.label}`;
+      if (it.file === cur) opt.selected = true;
+      select.appendChild(opt);
+    }
     select.style.display = items.length > 1 ? '' : 'none';
     select.title = items.map(it => `${it.label}（${it.target || '未填目标岗'}）`).join('\n');
   }
@@ -97,6 +102,8 @@
     select.addEventListener('change', () => {
       const file = select.value;
       if (!file || file === current()) return;
+      // 记住用户显式选择的版本；切回主版本时清除记忆，避免下次进来又被带回旧版本
+      try { localStorage.setItem('workbench_last_version', file === 'resume.json' ? '' : file); } catch (e) {}
       location.search = file === 'resume.json' ? '' : '?v=' + encodeURIComponent(file);
     });
 

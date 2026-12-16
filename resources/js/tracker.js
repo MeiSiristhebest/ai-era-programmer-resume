@@ -188,14 +188,18 @@
     const select = $('f-version');
     if (!select) return;
     try {
-      const res = await fetch('/versions', { cache: 'no-store' });
+      const res = await fetch((window.bridgeUrl || '') + '/versions', { cache: 'no-store' });
       if (!res.ok) return;
       const items = await res.json();
       if (!Array.isArray(items) || !items.length) return;
-      select.innerHTML = items.map(it => {
+      select.textContent = '';
+      for (const it of items) {
         const tag = it.language === 'en' ? 'EN' : '中';
-        return `<option value="${it.file}">${tag} · ${it.label}</option>`;
-      }).join('');
+        const opt = document.createElement('option');
+        opt.value = it.file;
+        opt.textContent = `${tag} · ${it.label}`;
+        select.appendChild(opt);
+      }
     } catch (e) {
       // 没有 Bridge 也能用，只是版本下拉只有「主版本」
     }

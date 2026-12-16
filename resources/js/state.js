@@ -17,6 +17,7 @@ let lastKeystrokeTime = 0;
 // 保存防抖与串行队列（防止高频按键并发写坏文件）
 let saveDebounceTimer = null;
 let saveQueue = Promise.resolve();
+let saveInFlight = 0;
 
 // 历史记录栈 (50 步防抖撤销)
 function initHistory(data) {
@@ -90,16 +91,22 @@ function startSSE() {
       activeEventSource = sse;
       sse.addEventListener('update', async () => {
         try {
-          const res = await fetch(activeBridge + '/resume.json', { cache: 'no-store' });
+          // 回声抑制：自身正在保存时忽略推送，避免用磁盘旧值覆盖画布
+          if (saveInFlight > 0) return;
+          const vFile = window.resumeFile && window.resumeFile !== 'resume.json' ? window.resumeFile : '';
+          const url = activeBridge + '/resume.json' + (vFile ? '?file=' + encodeURIComponent(vFile) : '');
+          const res = await fetch(url, { cache: 'no-store' });
           if (res.ok) {
             const incoming = await res.json();
+            // 内容无变化则跳过重渲染，避免无意义的整页刷屏
+            if (JSON.stringify(incoming) === JSON.stringify(window.resumeData)) return;
             window.resumeData = incoming;
             recordHistory(true);
             if (typeof renderAll === 'function') renderAll();
             if (typeof showToast === 'function') showToast('已从本地 IDE 同步更新');
           }
         } catch (e) {
-          console.warn('SSE 拉取 resume.json 失败:', e);
+          console.warn('SSE 拉取当前版本失败:', e);
         }
       });
     } catch (e) {
@@ -111,6 +118,7 @@ function startSSE() {
 // 实际执行串行落盘
 async function flushSaveNow() {
   if (!window.resumeData) return;
+  saveInFlight++;
   const saveBadge = document.getElementById('saveBadge');
   const saveText = document.getElementById('saveText');
   if (saveBadge) {
@@ -123,49 +131,54 @@ async function flushSaveNow() {
   let hasTarget = false;
   let hasError = false;
 
-  // 1. 同步写回 Bridge
-  const activeBridge = window.bridgeUrl;
-  if (activeBridge) {
-    hasTarget = true;
-    try {
-      const vFile = window.resumeFile && window.resumeFile !== 'resume.json' ? window.resumeFile : '';
-      const saveUrl = activeBridge + '/save' + (vFile ? '?file=' + encodeURIComponent(vFile) : '');
-      const res = await fetch(saveUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload
-      });
-      if (!res.ok) hasError = true;
-    } catch (e) {
-      hasError = true;
+  try {
+    // 1. 同步写回 Bridge
+    const activeBridge = window.bridgeUrl;
+    if (activeBridge) {
+      hasTarget = true;
+      try {
+        const vFile = window.resumeFile && window.resumeFile !== 'resume.json' ? window.resumeFile : '';
+        const saveUrl = activeBridge + '/save' + (vFile ? '?file=' + encodeURIComponent(vFile) : '');
+        const res = await fetch(saveUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload
+        });
+        if (!res.ok) hasError = true;
+      } catch (e) {
+        hasError = true;
+      }
     }
-  }
 
-  // 2. 同步写回 File System Handle
-  if (activeDirHandle) {
-    hasTarget = true;
-    try {
-      const fileHandle = await activeDirHandle.getFileHandle('resume.json', { create: true });
-      const writable = await fileHandle.createWritable();
-      await writable.write(payload);
-      await writable.close();
-    } catch (e) {
-      hasError = true;
+    // 2. 同步写回 File System Handle（按当前版本文件名写入，不写死主简历）
+    if (activeDirHandle) {
+      hasTarget = true;
+      try {
+        const targetName = (window.resumeFile && window.resumeFile.split('/').pop()) || 'resume.json';
+        const fileHandle = await activeDirHandle.getFileHandle(targetName, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(payload);
+        await writable.close();
+      } catch (e) {
+        hasError = true;
+      }
     }
-  }
 
-  if (saveBadge) saveBadge.classList.remove('syncing');
-  if (hasError) {
-    if (saveBadge) saveBadge.classList.add('save-error');
-    if (saveText) saveText.textContent = '保存失败';
-    if (typeof showToast === 'function') showToast('本地同步失败，请检查 Bridge 服务或文件权限');
-    return;
-  }
+    if (saveBadge) saveBadge.classList.remove('syncing');
+    if (hasError) {
+      if (saveBadge) saveBadge.classList.add('save-error');
+      if (saveText) saveText.textContent = '保存失败';
+      if (typeof showToast === 'function') showToast('本地同步失败，请检查 Bridge 服务或文件权限');
+      return;
+    }
 
-  const now = new Date();
-  const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-  if (saveText) {
-    saveText.textContent = hasTarget ? `已保存 ${timeStr}` : `暂存内存 ${timeStr}`;
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    if (saveText) {
+      saveText.textContent = hasTarget ? `已保存 ${timeStr}` : `暂存内存 ${timeStr}`;
+    }
+  } finally {
+    saveInFlight = Math.max(0, saveInFlight - 1);
   }
 }
 
@@ -257,7 +270,8 @@ async function connectDirectoryPicker() {
     }
 
     try {
-      const fileHandle = await dirHandle.getFileHandle('resume.json', { create: false });
+      const targetName = (window.resumeFile && window.resumeFile.split('/').pop()) || 'resume.json';
+      const fileHandle = await dirHandle.getFileHandle(targetName, { create: false });
       const file = await fileHandle.getFile();
       const text = await file.text();
       initHistory(JSON.parse(text));
@@ -266,7 +280,7 @@ async function connectDirectoryPicker() {
     } catch (err) {
       if (window.resumeData) {
         saveData(true);
-        if (typeof showToast === 'function') showToast(`已在目录 "${dirHandle.name}" 创建 resume.json`);
+        if (typeof showToast === 'function') showToast(`已在目录 "${dirHandle.name}" 创建当前版本文件`);
       }
     }
   } catch (e) {

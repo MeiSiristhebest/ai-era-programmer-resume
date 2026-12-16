@@ -21,5 +21,10 @@ yarn-error.log*
 *.local
 resume_private.json
 
+# Targeted resume versions contain real contact info (name / phone / email).
+# Never push them: keep only the desensitized sample version in the repo.
+resources/versions/*.json
+!resources/versions/en-general.json
+
 # Repomix bundles & temporary configs
 repomix*

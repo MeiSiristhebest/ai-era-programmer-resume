@@ -726,10 +726,28 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 
   const isHttp = /^https?:$/i.test(window.location.protocol);
   const runtimeOrigin = isHttp ? window.location.origin : '';
-  // 多版本：?v=versions/xxx.json 指定当前版本，缺省读主版本 resume.json
-  const versionFile = new URLSearchParams(window.location.search).get('v') || '';
+  // 多版本：?v=versions/xxx.json 指定当前版本；未带参数时回退到「上次打开的版本」，
+  // 都未指定才读主版本 resume.json（避免每次进来都回到主简历）
+  const LAST_VERSION_KEY = 'workbench_last_version';
+  let versionFile = new URLSearchParams(window.location.search).get('v') || '';
+  if (versionFile) {
+    try { localStorage.setItem(LAST_VERSION_KEY, versionFile); } catch (e) {}
+  } else {
+    try {
+      const saved = localStorage.getItem(LAST_VERSION_KEY);
+      if (saved && saved !== 'resume.json') versionFile = saved;
+    } catch (e) {}
+  }
   window.resumeFile = versionFile || 'resume.json';
   const versionQuery = versionFile ? '?file=' + encodeURIComponent(versionFile) : '';
+  // 地址栏回填当前版本，方便刷新/分享时不再丢版本
+  if (versionFile && !new URLSearchParams(window.location.search).get('v') && window.history && history.replaceState) {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('v', versionFile);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
   let loaded = false;
 
   // -------------------------------------------------------------------------
@@ -759,8 +777,8 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
       probeTargets.push({ url: '/resume.json' + versionQuery, bridge: runtimeOrigin });
     }
     // 本地回环备用端口探测（双击静态打开时的本地服务探测）
-    probeTargets.push({ url: 'http://127.0.0.1:3456/resume.json', bridge: 'http://127.0.0.1:3456' });
-    probeTargets.push({ url: 'http://localhost:3456/resume.json', bridge: 'http://localhost:3456' });
+    probeTargets.push({ url: 'http://127.0.0.1:3456/resume.json' + versionQuery, bridge: 'http://127.0.0.1:3456' });
+    probeTargets.push({ url: 'http://localhost:3456/resume.json' + versionQuery, bridge: 'http://localhost:3456' });
 
     for (const target of probeTargets) {
       try {
