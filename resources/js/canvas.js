@@ -266,7 +266,7 @@ const TEMPLATE_REGISTRY = {
       if (b.summary) {
         html += `
           <div class="summary-card r-summary">
-            <strong>核心优势：</strong>
+            <strong>个人简介：</strong>
             <span class="r-summary-text" contenteditable="true" data-path="basics.summary" data-raw="${esc(b.summary)}">${formatInline(b.summary)}</span>
           </div>
         `;
@@ -400,7 +400,7 @@ const TEMPLATE_REGISTRY = {
       if (b.summary) {
         html += `
           <div class="r-summary">
-            <strong>核心优势：</strong>
+            <strong>个人简介：</strong>
             <span class="r-summary-text" contenteditable="true" data-path="basics.summary" data-raw="${esc(b.summary)}">${formatInline(b.summary)}</span>
           </div>
         `;
@@ -444,7 +444,7 @@ const TEMPLATE_REGISTRY = {
       if (b.summary) {
         html += `
           <div class="r-summary" style="margin-top:10px;">
-            <strong>核心优势：</strong>
+            <strong>个人简介：</strong>
             <span class="r-summary-text" contenteditable="true" data-path="basics.summary" data-raw="${esc(b.summary)}">${formatInline(b.summary)}</span>
           </div>
         `;
@@ -490,7 +490,7 @@ const TEMPLATE_REGISTRY = {
       if (b.summary) {
         html += `
           <div class="r-summary">
-            <strong>核心优势：</strong>
+            <strong>个人简介：</strong>
             <span class="r-summary-text" contenteditable="true" data-path="basics.summary" data-raw="${esc(b.summary)}">${formatInline(b.summary)}</span>
           </div>
         `;
@@ -536,7 +536,7 @@ const TEMPLATE_REGISTRY = {
       if (b.summary) {
         html += `
           <div class="r-summary">
-            <strong>核心优势：</strong>
+            <strong>个人简介：</strong>
             <span class="r-summary-text" contenteditable="true" data-path="basics.summary" data-raw="${esc(b.summary)}">${formatInline(b.summary)}</span>
           </div>
         `;
