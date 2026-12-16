@@ -3,6 +3,8 @@
 本文档是 AI 时代程序员简历工作台的**唯一数据真相源规范（Single Source of Truth, SSOT）**。
 所有 AI Agent 在生成、评估、修改 `resume.json` 时，**必须 100% 遵守本文档定义的数据结构与约束规则**。
 
+> **文件分工**：`resources/resume.json` 是用户本地的 SSOT 数据文件，已被 `.gitignore` 忽略，**绝不进版本库**；仓库只提交脱敏的 `resources/resume.example.json`，Bridge 首次启动会把它复制成本地 `resume.json`。两者的结构完全相同，本规范对二者同样适用。
+
 ---
 
 ## 核心设计心法：单一数据真相源 (SSOT)

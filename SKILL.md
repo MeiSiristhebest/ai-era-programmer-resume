@@ -145,6 +145,7 @@ description: AI 时代程序员简历全流程工程化引擎与排版指南。�
    python3 <skill-dir>/scripts/bridge.py --dir <resume.json所在目录>
    ```
    端口默认 3456，被占用会自动往后找（最多试 10 个）并在启动日志里报实际端口，别硬等到超时。
+   `--dir` 传 `resources/` 即可：若本地 `resume.json` 不存在，Bridge 首次启动会从 `resume.example.json` 复制一份脱敏示例出来。**仓库只提交示例文件，`resume.json` 与 `versions/` 下的定向版本都被 `.gitignore` 忽略**，用户填入的真实联系方式不会因 `git add -A` 被误推。
 3. **告知用户访问工作台**：在回复中提供本地直连地址 `http://localhost:3456/workbench.html`：
    - 告知用户支持 8 套主流模板无损一键切换；
    - 告知用户支持工作台就地编辑与 A4 空间填充率自适应二分求解；

@@ -6,6 +6,8 @@ Resume Workbench Bridge — 极简本地同步服务
   1. 托管 workbench.html 和 resume.json（静态文件服务）
   2. 监听 resume.json 外部变更，通过 SSE 推送给浏览器（自动抑制自写回声）
   3. 接收本地同源浏览器 POST 保存，原子写回 resume.json
+  4. 首次启动从 resume.example.json 复制出脱敏示例；resume.json 被 .gitignore
+     忽略，用户填入的真实联系方式不会进入版本库
 """
 
 import argparse
@@ -48,6 +50,40 @@ sse_lock = threading.Lock()
 
 
 VERSION_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}\.json$")
+# 仓库只提交脱敏示例；用户自己的 resume.json 由 .gitignore 忽略，绝不进版本库
+EXAMPLE_NAME = "resume.example.json"
+
+
+def find_example_file(resume_path: Path) -> Path | None:
+    """按「主简历所在目录 → 内置 resources」的顺序找脱敏示例文件（只读用途）"""
+    candidate = resume_path.with_name(EXAMPLE_NAME)
+    if candidate.exists() and candidate.is_file():
+        return candidate
+    builtin = Path(__file__).resolve().parent.parent / "resources" / EXAMPLE_NAME
+    if builtin.exists() and builtin.is_file():
+        return builtin
+    return None
+
+
+def ensure_resume_file(base_dir: Path) -> Path:
+    """
+    首次启动引导：主简历不存在时，从脱敏示例复制一份作为本地主简历。
+
+    这样 clone 下来即可开箱使用（有示例数据可渲染、可保存），而 resume.json
+    被 .gitignore 忽略，用户随后填入的真实姓名/电话/邮箱永远不会进入仓库。
+    示例文件本身只作为复制源，绝不作为写入目标。
+    """
+    resume_path = get_resume_path(base_dir)
+    if resume_path.exists():
+        return resume_path
+    example = find_example_file(resume_path)
+    if example is not None:
+        try:
+            atomic_write_bytes(resume_path, example.read_bytes())
+            print(f"  * 首次启动：已由 {example.name} 生成 {resume_path.name}（脱敏示例，可整份替换）")
+        except OSError as e:
+            print(f"  [WARN] 无法生成主简历文件: {e}")
+    return resume_path
 
 
 def get_versions_dir(base_dir: Path) -> Path:
@@ -93,6 +129,11 @@ def list_versions(base_dir: Path) -> list[dict]:
 
     if base.exists():
         items.append(read_meta(base, "resume.json"))
+    else:
+        # 主简历尚未生成（如全新 clone 且未走启动引导）：仍以示例的 meta 列出「主版本」
+        example = find_example_file(base)
+        if example is not None:
+            items.append(read_meta(example, "resume.json"))
     vdir = get_versions_dir(base_dir)
     if vdir.is_dir():
         for f in sorted(vdir.glob("*.json")):
@@ -107,7 +148,8 @@ def get_resume_path(base_dir: Path) -> Path:
     1. 优先使用 base_dir 直属的 resume.json（如用户传参 --dir 指定的目录）；
     2. 若不存在，在 base_dir 的直接子目录中通用检索（自动跳过 .git、node_modules 等工程保留目录）；
     3. 若仍不存在，向上一级父目录探测；
-    4. 兜底使用 skill 内置 resources/resume.json 模板。
+    4. 都找不到则返回 base_dir/resume.json 这个待生成路径，由 ensure_resume_file
+       从 resources/resume.example.json 复制出脱敏示例（不把示例文件当写入目标）。
     绝不硬编码任何特化业务目录名。
     """
     if base_dir.is_file() and base_dir.name == "resume.json" and base_dir.exists():
@@ -138,11 +180,7 @@ def get_resume_path(base_dir: Path) -> Path:
         if (parent / ".git").exists():
             break
 
-    # 兜底：内置资源模板
-    template = Path(__file__).resolve().parent.parent / "resources" / "resume.json"
-    if template.exists():
-        return template
-
+    # 返回待生成路径；示例文件由 ensure_resume_file 负责复制，绝不作为写入目标
     return direct
 
 
@@ -301,8 +339,16 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
             self.send_error(403, "version path not allowed")
             return
         if not resume_path.exists():
-            self.send_error(404, "resume.json not found")
-            return
+            # 主简历尚未生成：只读回退到脱敏示例，保证前端不会拿到空白画布。
+            # 仅替换本次读取源；resolve_target 的写入目标不受影响，示例文件永不被写。
+            if name and name != "resume.json":
+                self.send_error(404, "version file not found")
+                return
+            example = find_example_file(resume_path)
+            if example is None:
+                self.send_error(404, "resume.json not found")
+                return
+            resume_path = example
         content = resume_path.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -477,7 +523,7 @@ class BridgeServer(http.server.ThreadingHTTPServer):
 def main():
     parser = argparse.ArgumentParser(description="Resume Workbench Bridge")
     parser.add_argument("--host", default="127.0.0.1", help="绑定主机地址（默认 127.0.0.1）")
-    parser.add_argument("--dir", default=".", help="简历目录（包含 resume.json 的目录）")
+    parser.add_argument("--dir", default=".", help="简历目录（包含 resume.json 或 resume.example.json 的目录）")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"端口号（默认 {DEFAULT_PORT}）")
     parser.add_argument("--no-open", action="store_true", help="不自动打开浏览器")
     args = parser.parse_args()
@@ -488,7 +534,7 @@ def main():
         sys.exit(1)
 
     global last_mtime, last_content_hash
-    resume_path = get_resume_path(base_dir)
+    resume_path = ensure_resume_file(base_dir)
     if resume_path.exists():
         raw = resume_path.read_bytes()
         last_mtime = resume_path.stat().st_mtime_ns

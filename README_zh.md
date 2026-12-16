@@ -85,7 +85,8 @@ ai-era-programmer-resume/
 │   ├── logo-audit.html               # 47 个机构微标的官方比对自检台
 │   ├── tracker.html                  # 投递追踪表（本地存储，可导 CSV）
 │   ├── versions/                     # 一岗一份的简历版本（含英文版 en-general.json）
-│   ├── resume.json                   # SSOT 简历数据（示例，可整份替换）
+│   ├── resume.example.json           # 脱敏示例（仓库内保留）
+│   ├── resume.json                   # 本地 SSOT 数据（已忽略，首次启动自动生成）
 │   ├── icons.js                      # 精选机构微标库 + 别名匹配规则
 │   ├── logos/                        # 47 个本地微标（SVG / PNG，零网络）
 │   │   └── _vector/                  # 大体积校徽的矢量原件（出图留底）
@@ -188,6 +189,8 @@ python scripts/bridge.py --dir /path/to/your/resume-directory
 
 在浏览器中访问 `http://localhost:3456` 即可享受毫秒级的文件变更热更新。
 
+> **个人数据只留本地。** 仓库只提交脱敏的 `resume.example.json`。首次启动时 Bridge 会把它复制成 `resume.json`，而该文件已被 `.gitignore` 忽略；你的真实姓名、电话、邮箱以及 `resources/versions/` 下的定向版本都不会被误推。
+
 ---
 
 ## 🛡️ 五大绝对工程不变量
@@ -216,7 +219,8 @@ ai-era-programmer-resume/
 │   ├── logo-audit.html               # 47 个机构微标的官方比对自检台
 │   ├── tracker.html                  # 投递追踪表（本地存储，可导 CSV）
 │   ├── versions/                     # 一岗一份的简历版本（含英文版 en-general.json）
-│   ├── resume.json                   # SSOT 简历数据（示例，可整份替换）
+│   ├── resume.example.json           # 脱敏示例（仓库内保留）
+│   ├── resume.json                   # 本地 SSOT 数据（已忽略，首次启动自动生成）
 │   ├── icons.js                      # 精选机构微标库 + 别名匹配规则
 │   ├── logos/                        # 47 个本地微标（SVG / PNG，零网络）
 │   │   └── _vector/                  # 大体积校徽的矢量原件（出图留底）

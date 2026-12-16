@@ -21,7 +21,12 @@ yarn-error.log*
 *.local
 resume_private.json
 
-# Targeted resume versions contain real contact info (name / phone / email).
+# Main resume data is user-owned and contains real contact info (name / phone / email).
+# The repo ships resources/resume.example.json (desensitized) instead; the Bridge
+# copies it to resume.json on first launch. Never track the generated local file.
+resources/resume.json
+
+# Targeted resume versions contain real contact info as well.
 # Never push them: keep only the desensitized sample version in the repo.
 resources/versions/*.json
 !resources/versions/en-general.json

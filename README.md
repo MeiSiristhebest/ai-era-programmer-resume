@@ -85,7 +85,8 @@ ai-era-programmer-resume/
 │   ├── logo-audit.html               # Audit board for all 47 institution marks
 │   ├── tracker.html                  # Application tracker (local storage, CSV export)
 │   ├── versions/                     # Per-role resume versions (includes en-general.json)
-│   ├── resume.json                   # SSOT resume data (sample, replaceable)
+│   ├── resume.example.json           # Desensitized sample (tracked in repo)
+│   ├── resume.json                   # Your local SSOT data (gitignored, auto-created)
 │   ├── icons.js                      # Curated institution marks + alias matching
 │   ├── logos/                        # 47 local marks (SVG / PNG, no network)
 │   │   └── _vector/                  # Vector originals of heavy seals (re-export)
@@ -189,6 +190,8 @@ python scripts/bridge.py --dir /path/to/your/resume-directory
 
 Open `http://localhost:3456` in your browser. All filesystem modifications trigger sub-millisecond hot reloads.
 
+> **Your data stays local.** Only the desensitized `resume.example.json` is committed. On first launch the Bridge copies it to `resume.json`, which is gitignored — your real name, phone, email and per-role versions under `resources/versions/` can never be pushed by accident.
+
 ---
 
 ## 🛡️ The 5 Absolute Engineering Invariants
@@ -217,7 +220,8 @@ ai-era-programmer-resume/
 │   ├── logo-audit.html               # Audit board for all 47 institution marks
 │   ├── tracker.html                  # Application tracker (local storage, CSV export)
 │   ├── versions/                     # Per-role resume versions (includes en-general.json)
-│   ├── resume.json                   # SSOT resume data (sample, replaceable)
+│   ├── resume.example.json           # Desensitized sample (tracked in repo)
+│   ├── resume.json                   # Your local SSOT data (gitignored, auto-created)
 │   ├── icons.js                      # Curated marks + alias matching
 │   ├── logos/                        # 47 local marks (SVG / PNG, no network)
 │   │   └── _vector/                  # Vector originals of heavy seals (re-export)

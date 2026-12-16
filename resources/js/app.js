@@ -796,6 +796,23 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
   }
 
   // -------------------------------------------------------------------------
+  // 静态容器兜底：纯静态托管 resources/ 时若还没有本地 resume.json，
+  // 直接读仓库附带的脱敏示例，让画布不至于空白。示例文件只读，保存仍写 resume.json。
+  // -------------------------------------------------------------------------
+  if (!loaded && !versionFile) {
+    try {
+      const res = await fetch('./resume.example.json', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        activateLoadedData(data, './resume.example.json', isHttp ? '.' : '');
+        loaded = true;
+      }
+    } catch (e) {
+      // 继续进入离线兜底
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // 第三级容灾防御：纯离线运行与本地文件持久化恢复 (Offline Fallback Channel)
   // 适合场景：未启动任何 Python 后端，纯静态打开，直接唤醒本地文件系统授权或拖拽引导
   // -------------------------------------------------------------------------
